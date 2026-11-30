@@ -10,7 +10,7 @@ interface ConfidenceBreakdownViewProps {
 
 export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = ({
   breakdown,
-  overallScore = 0,
+  overallScore,
 }) => {
   if (!breakdown) {
     return (
@@ -125,7 +125,7 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
           <div className="text-right">
             <span className="text-[10px] font-mono text-[#6B7585] block">Heuristic confidence score</span>
             <span className="font-mono text-base font-bold text-[#7FA3C4] tabular-nums">
-              {formatConfidence(breakdown.normalizedScore ?? overallScore)}
+              {breakdown.normalizedScore == null && overallScore == null ? 'Unscored' : formatConfidence(breakdown.normalizedScore ?? overallScore)}
             </span>
           </div>
         </div>

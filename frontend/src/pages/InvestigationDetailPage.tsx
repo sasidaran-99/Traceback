@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Sparkles,
@@ -33,25 +33,24 @@ import { StatusPill } from '../components/shared/StatusPill';
 import { Badge } from '../components/shared/Badge';
 import { formatDate } from '../utils/formatters';
 import { investigationApi } from '../api/investigationApi';
-import type {
-  AgentInvestigationStep,
-  EvidenceItem,
-  ExternalResearchFinding,
-  HypothesisResponse,
-  InvestigationAgentReport,
-  InvestigationClaim,
-  InvestigationResponse,
-  TimelineEvent,
-} from '../api/types';
+import { useResource } from '../hooks/useResource';
+import { buildAuthoritativeInvestigations } from '../utils/verdictAggregation';
 
 export const InvestigationDetailPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { id = '' } = useParams<{ id: string }>();
+  return <CaseFile key={id} id={id} />;
+};
 
+function useCaseResource<T>(load: (id: string) => Promise<T>, id: string) {
+  return useResource(useCallback(() => load(id), [id, load]));
+}
+
+const CaseFile = ({ id }: { id: string }) => {
   // Active Tab
   const [activeTab, setActiveTab] = useState<
     'overview' | 'hypotheses' | 'claims' | 'evidence' | 'timeline' | 'research' | 'audit' | 'remediations'
   >('overview');
-  const [remediationCount, setRemediationCount] = useState<number>(0);
+  const [remediationCount, setRemediationCount] = useState<number | null>(null);
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
   const [selectedItem, setSelectedItem] = useState<InspectorSelection>(null);
   const [copiedId, setCopiedId] = useState(false);
@@ -76,100 +75,36 @@ export const InvestigationDetailPage: React.FC = () => {
     if (found) {
       setSelectedItem({ type: 'evidence', item: found });
     } else {
-      setSelectedItem({
-        type: 'evidence',
-        item: {
-          evidenceId,
-          evidenceType: 'COMMIT',
-          source: 'Investigation Telemetry',
-          summary: `Evidence record ${evidenceId}`,
-        },
-      });
+      setSelectedItem(null);
     }
   };
 
-  // Loaded Data States
-  const [agentReport, setAgentReport] = useState<InvestigationAgentReport | null>(null);
-  const [deterministicInfo, setDeterministicInfo] = useState<InvestigationResponse | null>(null);
-  const [hypotheses, setHypotheses] = useState<HypothesisResponse[]>([]);
-  const [claims, setClaims] = useState<InvestigationClaim[]>([]);
-  const [evidenceItems, setEvidenceItems] = useState<EvidenceItem[]>([]);
-  const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
-  const [researchFindings, setResearchFindings] = useState<ExternalResearchFinding[]>([]);
-  const [agentSteps, setAgentSteps] = useState<AgentInvestigationStep[]>([]);
-
-  // Status
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchAllData = async () => {
-    if (!id) {
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // 1. Fetch Agent Report
-      let report: InvestigationAgentReport | null = null;
-      try {
-        report = await investigationApi.getAgentReport(id);
-        setAgentReport(report);
-      } catch {
-        setAgentReport(null);
-      }
-
-      // 2. Fetch Deterministic Investigation Details
-      try {
-        const det = await investigationApi.getInvestigation(id);
-        setDeterministicInfo(det);
-      } catch {
-        // deterministic endpoint might not have this id if agent was run standalone
-      }
-
-      // 3. Fetch Sub-resources in parallel
-      const [hypoData, claimData, evdData, timeData, resData, stepData] = await Promise.all([
-        investigationApi.getHypotheses(id).catch(() => []),
-        investigationApi.getClaims(id).catch(() => []),
-        investigationApi.getEvidence(id).catch(() => []),
-        investigationApi.getTimeline(id).catch(() => []),
-        investigationApi.getResearchFindings(id).catch(() => []),
-        investigationApi.getAgentSteps(id).catch(() => []),
-      ]);
-
-      setHypotheses(hypoData);
-      const authoritativeClaims = (report?.validatedClaims && report.validatedClaims.length > 0)
-        ? report.validatedClaims
-        : claimData;
-      setClaims(authoritativeClaims);
-      setEvidenceItems(evdData);
-      setTimelineEvents(timeData);
-      const normalizedResearch: ExternalResearchFinding[] =
-        resData.length > 0
-          ? resData
-          : (report?.externalResearchFindings || []).map((item, idx) =>
-              typeof item === 'string'
-                ? { findingId: `res-${idx}`, query: '', title: item, url: '', snippet: item, retrievedAt: '', relevanceScore: 1 }
-                : item
-            );
-      setResearchFindings(normalizedResearch);
-      setAgentSteps(
-        stepData.length > 0
-          ? stepData
-          : report?.investigationSteps || []
-      );
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to retrieve investigation');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchAllData();
-  }, [id]);
-
+  const report = useCaseResource(investigationApi.getAgentReport, id);
+  const registry = useCaseResource(investigationApi.getInvestigation, id);
+  const hypothesesResource = useCaseResource(investigationApi.getHypotheses, id);
+  const claimsResource = useCaseResource(investigationApi.getClaims, id);
+  const evidence = useCaseResource(investigationApi.getEvidence, id);
+  const timeline = useCaseResource(investigationApi.getTimeline, id);
+  const research = useCaseResource(investigationApi.getResearchFindings, id);
+  const audit = useCaseResource(investigationApi.getAgentSteps, id);
+  const sections = {overview: report, hypotheses: hypothesesResource, claims: claimsResource, evidence, timeline, research, audit};
+  const section = activeTab === 'remediations' ? undefined : sections[activeTab];
+  const agentReport = report.data;
+  const deterministicInfo = registry.data;
+  const hypotheses = hypothesesResource.data ?? [];
+  const claims = agentReport?.validatedClaims?.length ? agentReport.validatedClaims : claimsResource.data ?? [];
+  const evidenceItems = evidence.data ?? [];
+  const timelineEvents = timeline.data ?? [];
+  const researchFindings = research.data?.length ? research.data : (agentReport?.externalResearchFindings ?? []).map(item =>
+    typeof item === 'string' ? { title: item, snippet: item } : item);
+  const agentSteps = audit.data?.length ? audit.data : agentReport?.investigationSteps ?? [];
+  const isLoading = !agentReport && !deterministicInfo && (report.status === 'loading' || registry.status === 'loading');
+  const notFound = registry.status === 'missing' && report.status === 'missing';
+  const error = !agentReport && !deterministicInfo ? [registry.message, report.message].filter(Boolean).join(' · ') : '';
+  const fetchAllData = () => { void registry.retry(); void report.retry(); };
+  const hasFallback = activeTab === 'overview' && !!deterministicInfo || activeTab === 'claims' && claims.length > 0 ||
+    activeTab === 'research' && researchFindings.length > 0 || activeTab === 'audit' && agentSteps.length > 0;
+  const showSection = !section || !!section.data || hasFallback;
   if (isLoading) {
     return (
       <div className="p-16 flex items-center justify-center font-sans">
@@ -183,8 +118,8 @@ export const InvestigationDetailPage: React.FC = () => {
       <div className="p-8 max-w-2xl mx-auto space-y-4 text-center font-sans">
         <div className="p-5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300">
           <AlertCircle className="w-6 h-6 mx-auto mb-2 text-rose-400" />
-          <h3 className="font-mono font-bold text-sm mb-1">Investigation Dossier Not Found</h3>
-          <p className="font-sans leading-relaxed">{error || `No investigation with ID '${id}' found in database records.`}</p>
+          <h3 className="font-mono font-bold text-sm mb-1">{notFound ? 'Investigation Dossier Not Found' : 'Investigation dossier unavailable'}</h3>
+          <p className="font-sans leading-relaxed">{notFound ? `No investigation with ID '${id}' found in database records.` : error}</p>
         </div>
         <div className="flex justify-center gap-3">
           <button
@@ -206,17 +141,18 @@ export const InvestigationDetailPage: React.FC = () => {
 
   // Derive display values
   const invId = id || agentReport?.investigationId || deterministicInfo?.investigationId || 'UNKNOWN';
-  const service = deterministicInfo?.serviceName || 'application-service';
-  const env = deterministicInfo?.environment || 'Local Development';
-  const mode = deterministicInfo?.investigationMode || (agentReport?.primarySuspectedRootCause?.includes('Working tree') ? 'WORKING_TREE_FORENSICS' : undefined);
-  const verdict = agentReport?.finalStatus || deterministicInfo?.status || 'PROBABLE';
-  const summary = agentReport?.summary || deterministicInfo?.topHypothesis?.summary || 'Forensic investigation completed.';
+  const service = deterministicInfo?.serviceName || 'Unknown service';
+  const env = deterministicInfo?.environment || 'Unknown environment';
+  const mode = deterministicInfo?.investigationMode;
+  const item = buildAuthoritativeInvestigations(deterministicInfo ? [deterministicInfo] : [], agentReport ? [agentReport] : [])[0];
+  const verdict = item?.verdict === 'REPORT_PENDING' && report.status !== 'missing' && !agentReport ? 'UNKNOWN' : item?.verdict ?? 'UNKNOWN';
+  const summary = agentReport?.summary || deterministicInfo?.topHypothesis?.summary || 'No investigation summary recorded.';
   const primarySuspect = agentReport?.primarySuspectedRootCause || deterministicInfo?.topHypothesis?.summary;
-  const createdAt = agentReport?.generatedAt || deterministicInfo?.startedAt || new Date().toISOString();
+  const createdAt = agentReport?.generatedAt || deterministicInfo?.startedAt;
   const isFallback = agentReport?.aiReasoningSummary?.includes('Deterministic fallback') || false;
 
-  const supportingCount = agentReport?.supportingEvidenceIds?.length ?? (evidenceItems.length > 0 ? evidenceItems.length : 0);
-  const contradictoryCount = agentReport?.contradictoryEvidenceIds?.length ?? 0;
+  const supportingCount = agentReport?.supportingEvidenceIds?.length;
+  const contradictoryCount = agentReport?.contradictoryEvidenceIds?.length;
 
   const breakdown =
     agentReport?.deterministicConfidenceBreakdown ||
@@ -241,17 +177,17 @@ export const InvestigationDetailPage: React.FC = () => {
 
   const isSuspiciousLowEvidence =
     verdict.toUpperCase() === 'CONFIRMED' &&
-    supportingCount < 1;
+    supportingCount === 0;
 
   const tabs = [
     { id: 'overview', label: 'AI Report & Overview', icon: Sparkles, count: undefined },
-    { id: 'hypotheses', label: `Hypotheses (${hypotheses.length})`, icon: GitBranch, count: hypotheses.length },
-    { id: 'claims', label: `Claims (${claims.length})`, icon: ShieldCheck, count: claims.length },
-    { id: 'evidence', label: `Evidence (${evidenceItems.length})`, icon: FileText, count: evidenceItems.length },
-    { id: 'timeline', label: `Timeline (${timelineEvents.length})`, icon: Clock, count: timelineEvents.length },
-    { id: 'research', label: `Research (${researchFindings.length})`, icon: Globe, count: researchFindings.length },
-    { id: 'audit', label: `Agent Steps (${agentSteps.length})`, icon: Terminal, count: agentSteps.length },
-    { id: 'remediations', label: `Remediations (${remediationCount})`, icon: Wrench, count: remediationCount },
+    { id: 'hypotheses', label: `Hypotheses (${hypothesesResource.data || hypotheses.length ? hypotheses.length : '—'})`, icon: GitBranch, count: hypotheses.length },
+    { id: 'claims', label: `Claims (${claimsResource.data || claims.length ? claims.length : '—'})`, icon: ShieldCheck, count: claims.length },
+    { id: 'evidence', label: `Evidence (${evidence.data || evidenceItems.length ? evidenceItems.length : '—'})`, icon: FileText, count: evidenceItems.length },
+    { id: 'timeline', label: `Timeline (${timeline.data || timelineEvents.length ? timelineEvents.length : '—'})`, icon: Clock, count: timelineEvents.length },
+    { id: 'research', label: `Research (${research.data || researchFindings.length ? researchFindings.length : '—'})`, icon: Globe, count: researchFindings.length },
+    { id: 'audit', label: `Agent Steps (${audit.data || agentSteps.length ? agentSteps.length : '—'})`, icon: Terminal, count: agentSteps.length },
+    { id: 'remediations', label: `Remediations (${remediationCount ?? '—'})`, icon: Wrench, count: remediationCount },
   ];
 
   return (
@@ -355,6 +291,18 @@ export const InvestigationDetailPage: React.FC = () => {
                   <button
                     key={tab.id}
                     role="tab"
+                    id={'tab-'+tab.id}
+                    aria-controls="case-panel"
+                    tabIndex={isActive ? 0 : -1}
+                    onKeyDown={event => {
+                      const i = tabs.indexOf(tab);
+                      const positions: Record<string, number> = { Home: 0, End: tabs.length-1, ArrowRight: i+1, ArrowDown: i+1, ArrowLeft: i-1, ArrowUp: i-1 };
+                      if (!(event.key in positions)) return;
+                      event.preventDefault();
+                      const next = tabs[(positions[event.key]+tabs.length)%tabs.length].id as typeof activeTab;
+                      setActiveTab(next);
+                      document.getElementById('tab-'+next)?.focus();
+                    }}
                     aria-selected={isActive}
                     data-active={isActive ? 'true' : 'false'}
                     data-tab-id={tab.id}
@@ -387,11 +335,11 @@ export const InvestigationDetailPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span>Evidence:</span>
-                <span className="text-[#A7B0BC]">{supportingCount} registered</span>
+                <span className="text-[#A7B0BC]">{evidence.data?.length ?? '—'} registered</span>
               </div>
               <div className="flex justify-between">
                 <span>Claims:</span>
-                <span className="text-[#A7B0BC]">{claims.length} grounded</span>
+                <span className="text-[#A7B0BC]">{claimsResource.data || claims.length ? claims.length : '—'} recorded</span>
               </div>
             </div>
           </div>
@@ -437,8 +385,13 @@ export const InvestigationDetailPage: React.FC = () => {
             )}
           </div>
 
+          {registry.message && <div role="status" className="resource-note">Registry record {registry.status}. <button onClick={registry.retry}>Retry registry</button></div>}
+          {section?.message && <div role="status" className="resource-note">{activeTab === 'overview' ? 'Agent report' : activeTab} {section.status}. {section.message} <button onClick={section.retry}>Retry section</button></div>}
+          {section?.status === 'loading' && <LoadingSpinner label="Loading section…" />}
+          {activeTab === 'evidence' && selectedEvidenceId && !evidenceItems.some(item => item.evidenceId === selectedEvidenceId) &&
+            <p className="resource-note">Unresolved evidence reference <code>{selectedEvidenceId}</code></p>}
           {/* Dynamic Content Panels based on Active Tab */}
-          <div className="space-y-5">
+          {showSection && <div role="tabpanel" id="case-panel" aria-labelledby={'tab-'+activeTab} className="space-y-5">
             {/* Tab 1: Overview & AI Report */}
             {activeTab === 'overview' && (
               <div className="space-y-5">
@@ -453,11 +406,7 @@ export const InvestigationDetailPage: React.FC = () => {
                 {breakdown && (
                   <ConfidenceBreakdownView
                     breakdown={breakdown}
-                    overallScore={
-                      hypotheses[0]?.confidenceScore ||
-                      deterministicInfo?.topHypothesis?.confidenceScore ||
-                      0
-                    }
+                    overallScore={candidateScore}
                   />
                 )}
               </div>
@@ -477,7 +426,7 @@ export const InvestigationDetailPage: React.FC = () => {
                       hypotheses[0]?.confidenceBreakdown ||
                       agentReport?.deterministicConfidenceBreakdown
                     }
-                    overallScore={hypotheses[0]?.confidenceScore || 0}
+                    overallScore={hypotheses[0]?.confidenceScore}
                   />
                 )}
               </div>
@@ -548,7 +497,7 @@ export const InvestigationDetailPage: React.FC = () => {
                 />
               </div>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* ================= ZONE 3: Contextual Inspector (Right 3 cols) ================= */}

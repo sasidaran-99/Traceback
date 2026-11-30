@@ -143,7 +143,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                   : 'text-text-muted hover:text-text-primary'
               }`}
             >
-              Failure / Post ({events.filter((e) => !e.isPreFailure).length})
+              Failure / Post ({events.filter((e) => e.isPreFailure === false).length})
             </button>
           </div>
         </div>

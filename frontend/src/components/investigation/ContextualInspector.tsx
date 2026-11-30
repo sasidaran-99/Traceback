@@ -36,8 +36,8 @@ export interface ContextualInspectorProps {
   /** @deprecated Retained for backward compatibility */
   investigationScore?: number;
   heuristicScore?: number;
-  supportingCount: number;
-  contradictoryCount: number;
+  supportingCount?: number;
+  contradictoryCount?: number;
   onSelectEvidence?: (evidenceId: string) => void;
   onClearSelection: () => void;
 }
@@ -152,7 +152,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Supporting Evidence:
               </span>
-              <strong className="text-[#E4E8EE] tabular-nums">{supportingCount} items</strong>
+              <strong className="text-[#E4E8EE] tabular-nums">{supportingCount == null ? 'Unavailable' : supportingCount + ' items'}</strong>
             </div>
 
             <div className="flex items-center justify-between p-2 rounded bg-[#0C1014] border border-[#1F262E]">
@@ -160,7 +160,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                 <ShieldAlert className="w-3.5 h-3.5 text-[#6B7585]" />
                 Contradictory Evidence:
               </span>
-              <strong className="text-[#A7B0BC] tabular-nums">{contradictoryCount} items</strong>
+              <strong className="text-[#A7B0BC] tabular-nums">{contradictoryCount == null ? 'Unavailable' : contradictoryCount + ' items'}</strong>
             </div>
           </div>
 
@@ -408,7 +408,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-[#6B7585]">Heuristic Score:</span>
                   <span className="text-sm font-bold text-[#7FA3C4] tabular-nums">
-                    {formatConfidence(hyp.confidenceScore)}
+                    {hyp.confidenceScore == null ? 'Unscored' : formatConfidence(hyp.confidenceScore)}
                   </span>
                 </div>
                 <span className="text-[10px] text-[#6B7585] block">

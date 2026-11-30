@@ -21,9 +21,9 @@ export interface AuthoritativeInvestigationItem {
    * - 'REPORT_PENDING' (deterministic completed, agent report not yet run)
    */
   verdict: 'CONFIRMED' | 'PROBABLE' | 'INSUFFICIENT_EVIDENCE' | 'FAILED' | 'REPORT_PENDING' | string;
-  commitsAnalyzed: number;
-  errorsDetected: number;
-  hypothesesCount: number;
+  commitsAnalyzed?: number;
+  errorsDetected?: number;
+  hypothesesCount?: number;
   claimsCount: number;
   evidenceSufficient: boolean;
   topHypothesis?: HypothesisResponse | null;
@@ -114,34 +114,16 @@ export function buildAuthoritativeInvestigations(
     const primaryRootCause =
       report?.primarySuspectedRootCause ||
       inv?.topHypothesis?.summary ||
-      (verdict === 'CONFIRMED'
-        ? 'Confirmed working tree forensic anomaly'
-        : verdict === 'PROBABLE'
-        ? 'Probable contributing change identified'
-        : verdict === 'INSUFFICIENT_EVIDENCE'
-        ? 'Inconclusive telemetry / Honest abstention'
-        : verdict === 'REPORT_PENDING'
-        ? 'Investigation completed / Report pending'
-        : verdict === 'FAILED'
-        ? 'Investigation failed'
-        : undefined);
+      undefined;
 
     return {
       investigationId: id,
       serviceName: inv?.serviceName || 'unknown-service',
-      environment: inv?.environment || 'production',
+      environment: inv?.environment || 'Unknown',
       verdict,
-      commitsAnalyzed: inv?.commitsAnalyzed || 0,
-      errorsDetected: inv?.errorsDetected || 0,
-      hypothesesCount: (inv?.investigationMode === 'WORKING_TREE_FORENSICS' || report?.primarySuspectedRootCause?.toLowerCase().includes('working tree'))
-        ? (inv?.hypothesesCount ?? 0)
-        : (inv?.hypothesesCount && inv.hypothesesCount > 0)
-        ? inv.hypothesesCount
-        : (report?.alternativeHypotheses && report.alternativeHypotheses.length > 0)
-        ? report.alternativeHypotheses.length + 1
-        : (inv?.commitsAnalyzed && inv.commitsAnalyzed > 0)
-        ? inv.commitsAnalyzed
-        : (report ? 1 : 0),
+      commitsAnalyzed: inv?.commitsAnalyzed,
+      errorsDetected: inv?.errorsDetected,
+      hypothesesCount: inv?.hypothesesCount,
       claimsCount: inv?.claimsCount ?? (report?.validatedClaims?.length || 0),
       evidenceSufficient: inv ? inv.evidenceSufficient : (report?.finalStatus !== 'INSUFFICIENT_EVIDENCE'),
       topHypothesis: inv?.topHypothesis || null,

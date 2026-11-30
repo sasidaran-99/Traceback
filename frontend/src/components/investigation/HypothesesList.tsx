@@ -109,7 +109,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                 {hypotheses.map((h, idx) => {
                   const isTop = h.rank === 1;
                   const breakdown = h.confidenceBreakdown || h.breakdown;
-                  const suppCount = h.supportingEvidenceIds?.length ?? h.evidenceIds?.length ?? 0;
+                  const suppCount = h.supportingEvidenceIds?.length ?? '—';
                   const hypKey = h.id || h.hypothesisId || `hyp-row-${idx}`;
 
                   // Factor extraction: display em-dash if breakdown or factor is unavailable
@@ -162,7 +162,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
 
                       {/* Status */}
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <StatusPill status={h.status || (isTop ? 'CONFIRMED' : 'PROPOSED')} size="sm" />
+                        <StatusPill status={h.status || 'UNKNOWN'} size="sm" />
                       </td>
 
                       {/* Heuristic Score */}
@@ -176,7 +176,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                               : 'text-[#6B7585]'
                           }`}
                         >
-                          {formatConfidence(h.confidenceScore)}
+                          {h.confidenceScore == null ? 'Unscored' : formatConfidence(h.confidenceScore)}
                         </span>
                       </td>
 
@@ -222,7 +222,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
 
                       {/* Supporting Evidence count & pills */}
                       <td className="py-3 px-3 text-center whitespace-nowrap">
-                        {suppCount > 0 ? (
+                        {typeof suppCount === 'number' && suppCount > 0 ? (
                           <div className="flex flex-wrap items-center justify-center gap-1">
                             <span className="text-[#4FA88A] font-bold tabular-nums">{suppCount} items</span>
                             {h.supportingEvidenceIds && h.supportingEvidenceIds.length > 0 && (
@@ -356,7 +356,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                             : 'text-[#6B7585]'
                         }`}
                       >
-                        {formatConfidence(h.confidenceScore)}
+                        {h.confidenceScore == null ? 'Unscored' : formatConfidence(h.confidenceScore)}
                       </span>
                     </div>
                     <span className="text-[10px] font-mono text-[#6B7585] block">

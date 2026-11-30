@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ShieldAlert,
@@ -16,7 +16,7 @@ import { RecentInvestigations } from '../components/dashboard/RecentInvestigatio
 import { LoadingSpinner } from '../components/shared/LoadingSpinner';
 import { VerdictBadge } from '../components/shared/VerdictBadge';
 import { investigationApi } from '../api/investigationApi';
-import type { InvestigationAgentReport, InvestigationResponse } from '../api/types';
+import { useResource } from '../hooks/useResource';
 import {
   AuthoritativeInvestigationItem,
   buildAuthoritativeInvestigations,
@@ -25,37 +25,25 @@ import {
 import { useHealth } from '../hooks/useHealth';
 
 export const DashboardPage: React.FC = () => {
-  const [investigations, setInvestigations] = useState<InvestigationResponse[]>([]);
-  const [agentReports, setAgentReports] = useState<InvestigationAgentReport[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const records = useResource(investigationApi.getAllInvestigations);
+  const reports = useResource(investigationApi.getAllAgentReports);
+  const investigations = records.data;
+  const agentReports = reports.data;
+  const isLoading = [records, reports].every(source => source.status === 'loading');
+  const error = [[records, 'Investigation registry'], [reports, 'Agent reports']].flatMap(([source, label]) =>
+    typeof source === 'object' && source.message ? [label + ' (' + source.status + '): ' + source.message] : []
+  ).join(' · ');
+
   const [verdictFilter, setVerdictFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const { health } = useHealth();
 
-  const loadData = async () => {
-    setIsLoading(true);
-    try {
-      const [invs, reports] = await Promise.all([
-        investigationApi.getAllInvestigations().catch(() => []),
-        investigationApi.getAllAgentReports().catch(() => []),
-      ]);
-      setInvestigations(invs);
-      setAgentReports(reports);
-      setError(null);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch dashboard data');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const loadData = () => { void records.retry(); void reports.retry(); };
 
-  useEffect(() => {
-    loadData();
-  }, []);
 
   const authoritativeItems: AuthoritativeInvestigationItem[] = React.useMemo(() => {
-    return buildAuthoritativeInvestigations(investigations, agentReports);
+    return buildAuthoritativeInvestigations(investigations, agentReports).map(item =>
+      !agentReports && item.verdict === 'REPORT_PENDING' ? { ...item, verdict: 'UNKNOWN' } : item);
   }, [investigations, agentReports]);
 
   const metrics = React.useMemo(() => {
@@ -85,7 +73,7 @@ export const DashboardPage: React.FC = () => {
             <h2 className="text-lg font-mono font-bold text-[#E4E8EE] tracking-tight">
               Triage Workspace
             </h2>
-            <div className="text-xs font-mono text-[#B0B8C4] flex items-center gap-1.5">
+            {records.data && reports.data && <div className="text-xs font-mono text-[#B0B8C4] flex items-center gap-1.5">
               <span>{authoritativeItems.length} investigations</span>
               <span className="text-[#828D9E]">·</span>
               <span className="text-[#4FA88A]">{metrics.confirmedCount} confirmed</span>
@@ -93,7 +81,7 @@ export const DashboardPage: React.FC = () => {
               <span className="text-[#C9A24A]">{metrics.probableCount} probable</span>
               <span className="text-[#828D9E]">·</span>
               <span className="text-[#E5A84B] font-semibold">{needsReviewCount} needs review</span>
-            </div>
+            </div>}
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1A2129] text-[#7FA3C4] border border-[#2A323C]">
               v{health?.version || '2.0.0'}
             </span>
@@ -141,7 +129,7 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* 2-Column Forensic Triage Workspace */}
-      {!isLoading && (
+      {!isLoading && (!error || authoritativeItems.length > 0) && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Main Column (8 cols): Primary Triage Table & Engineering Grounding Principles */}
           <div className="lg:col-span-8 space-y-5">
@@ -263,14 +251,14 @@ export const DashboardPage: React.FC = () => {
 
           {/* Right Column (4 cols): Contextual Inspector Panel */}
           <div className="lg:col-span-4 space-y-4">
-            <StatsOverview
+            {records.data && reports.data && <StatsOverview
               authoritativeItems={authoritativeItems}
               investigations={investigations}
               agentReports={agentReports}
               metrics={metrics}
               activeVerdictFilter={verdictFilter}
               onSelectVerdictFilter={setVerdictFilter}
-            />
+            />}
           </div>
         </div>
       )}

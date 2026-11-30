@@ -248,17 +248,7 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
                   inv.primaryRootCause ||
                   inv.report?.primarySuspectedRootCause ||
                   inv.topHypothesis?.summary ||
-                  (inv.verdict === 'CONFIRMED'
-                    ? 'Confirmed working tree forensic anomaly'
-                    : inv.verdict === 'PROBABLE'
-                    ? 'Probable contributing change identified'
-                    : inv.verdict === 'INSUFFICIENT_EVIDENCE'
-                    ? 'Inconclusive telemetry / Honest abstention'
-                    : inv.verdict === 'REPORT_PENDING'
-                    ? 'Investigation completed / Report pending'
-                    : inv.verdict === 'FAILED'
-                    ? 'Investigation failed'
-                    : 'Inconclusive telemetry');
+                  'No cause recorded';
 
                 // Clean one-line summary
                 const cleanRootCause = rootCause.replace(/^[A-Z_]+:\s*/, '');
@@ -307,8 +297,8 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
 
                     {/* Analyzed Stats */}
                     <td className="py-2.5 px-4 text-[#B0B8C4] text-[11px]">
-                      <span className="tabular-nums">{inv.commitsAnalyzed} commits</span>
-                      <span className="text-[#828D9E] block tabular-nums">{inv.errorsDetected} errors</span>
+                      <span className="tabular-nums">{inv.commitsAnalyzed ?? '—'} commits</span>
+                      <span className="text-[#828D9E] block tabular-nums">{inv.errorsDetected ?? '—'} errors</span>
                     </td>
 
                     {/* Leading Hypothesis: Up to two lines with expandable full text & tooltip */}

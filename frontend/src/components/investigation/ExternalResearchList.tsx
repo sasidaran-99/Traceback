@@ -52,7 +52,7 @@ export const ExternalResearchList: React.FC<ExternalResearchListProps> = ({
 
               <div className="flex items-center gap-3">
                 <span className="text-[11px] font-mono text-accent tabular-nums">
-                  Relevance: {((f.relevanceScore ?? 1) * 100).toFixed(0)}%
+                  Relevance: {f.relevanceScore == null ? 'Unavailable' : Math.round(f.relevanceScore * 100) + '%'}
                 </span>
                 <span className="text-[11px] font-mono text-text-muted tabular-nums">
                   {formatDate(f.retrievedAt)}

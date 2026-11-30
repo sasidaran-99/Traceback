@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   History,
@@ -15,7 +15,7 @@ import {
   Server,
 } from 'lucide-react';
 import { investigationApi } from '../api/investigationApi';
-import type { InvestigationAgentReport, InvestigationResponse } from '../api/types';
+import { useResource } from '../hooks/useResource';
 import {
   AuthoritativeInvestigationItem,
   buildAuthoritativeInvestigations,
@@ -26,10 +26,15 @@ import { LoadingSpinner } from '../components/shared/LoadingSpinner';
 import { formatDate, formatConfidence } from '../utils/formatters';
 
 export const HistoryPage: React.FC = () => {
-  const [investigations, setInvestigations] = useState<InvestigationResponse[]>([]);
-  const [agentReports, setAgentReports] = useState<InvestigationAgentReport[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const records = useResource(investigationApi.getAllInvestigations);
+  const reports = useResource(investigationApi.getAllAgentReports);
+  const investigations = records.data;
+  const agentReports = reports.data;
+  const isLoading = [records, reports].every(source => source.status === 'loading');
+  const error = [[records, 'Investigation registry'], [reports, 'Agent reports']].flatMap(([source, label]) =>
+    typeof source === 'object' && source.message ? [label + ' (' + source.status + '): ' + source.message] : []
+  ).join(' · ');
+
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -39,29 +44,12 @@ export const HistoryPage: React.FC = () => {
   // Selected row for contextual inspector
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const fetchHistory = async () => {
-    setIsLoading(true);
-    try {
-      const [invs, reports] = await Promise.all([
-        investigationApi.getAllInvestigations().catch(() => []),
-        investigationApi.getAllAgentReports().catch(() => []),
-      ]);
-      setInvestigations(invs);
-      setAgentReports(reports);
-      setError(null);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load investigation history');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const fetchHistory = () => { void records.retry(); void reports.retry(); };
 
-  useEffect(() => {
-    fetchHistory();
-  }, []);
 
   const items: AuthoritativeInvestigationItem[] = React.useMemo(() => {
-    return buildAuthoritativeInvestigations(investigations, agentReports);
+    return buildAuthoritativeInvestigations(investigations, agentReports).map(item =>
+      !agentReports && item.verdict === 'REPORT_PENDING' ? { ...item, verdict: 'UNKNOWN' } : item);
   }, [investigations, agentReports]);
 
   // Unique environments
@@ -196,12 +184,13 @@ export const HistoryPage: React.FC = () => {
         </div>
       </div>
 
+      {error && items.length > 0 && <div role="alert" className="resource-note">{error} · Showing available records.</div>}
       {/* Content */}
       {isLoading ? (
         <div className="py-12">
           <LoadingSpinner label="Fetching investigations from backend registry..." />
         </div>
-      ) : error ? (
+      ) : error && !items.length ? (
         <div className="p-3.5 rounded-lg border border-[#C86A6A]/30 bg-[#141A20] text-xs text-[#C86A6A] flex items-center gap-2 border-l-[3px] border-l-[#C86A6A]">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
@@ -311,8 +300,8 @@ export const HistoryPage: React.FC = () => {
 
                           {/* Commits / Errors */}
                           <td className="py-2.5 px-4 text-[#B0B8C4] text-[11px]">
-                            <span className="tabular-nums">{inv.commitsAnalyzed} commits</span>
-                            <span className="text-[#828D9E] block tabular-nums">{inv.errorsDetected} errors</span>
+                            <span className="tabular-nums">{inv.commitsAnalyzed ?? '—'} commits</span>
+                            <span className="text-[#828D9E] block tabular-nums">{inv.errorsDetected ?? '—'} errors</span>
                           </td>
 
                           {/* Leading Root-Cause */}
