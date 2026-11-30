@@ -60,6 +60,27 @@ describe('NewInvestigationPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('submits only the trimmed investigation ID when re-analyzing a case', async () => {
+    vi.mocked(investigationApi.startAgentInvestigation).mockRejectedValueOnce(new Error('Request complete'));
+    render(<BrowserRouter><NewInvestigationPage /></BrowserRouter>);
+    fireEvent.click(screen.getByText('Workflow B: Existing ID'));
+    fireEvent.change(screen.getByLabelText('Existing investigation ID'), { target: { value: ' case-123 ' } });
+    fireEvent.click(screen.getByRole('button', { name: /Start Investigation/i }));
+    await waitFor(() => expect(investigationApi.startAgentInvestigation).toHaveBeenCalledWith({ investigationId: 'case-123' }));
+  });
+
+  it('preserves runtime telemetry, configured defaults and numeric bounds in the launch payload', async () => {
+    vi.mocked(investigationApi.startAgentInvestigation).mockRejectedValueOnce(new Error('Request complete'));
+    render(<BrowserRouter><NewInvestigationPage /></BrowserRouter>);
+    fireEvent.change(screen.getByLabelText('Local Git Repository Path'), { target: { value: ' /srv/repo ' } });
+    fireEvent.change(screen.getByLabelText('Application log content'), { target: { value: ' ERROR timeout ' } });
+    fireEvent.click(screen.getByRole('button', { name: /Start Investigation/i }));
+    await waitFor(() => expect(investigationApi.startAgentInvestigation).toHaveBeenCalledWith({
+      repositoryPath: '/srv/repo', serviceName: 'order-service', environment: 'production', logContent: 'ERROR timeout',
+      stackTrace: undefined, windowMinutes: 60, maxCommits: 50, investigationMode: 'RUNTIME_FAILURE',
+    }));
+  });
+
   it('switches between Runtime Failure and Working-Tree Forensics modes', () => {
     render(
       <BrowserRouter>
