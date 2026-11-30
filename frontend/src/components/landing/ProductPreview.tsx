@@ -11,13 +11,13 @@ import { VerdictBadge } from '../shared/VerdictBadge';
 import { ConfidenceMeter } from '../shared/ConfidenceMeter';
 
 export const ProductPreview: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'hypotheses' | 'claims' | 'evidence'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'hypotheses' | 'claims' | 'evidence' | 'timeline' | 'execution' | 'review'>('overview');
   const [copied, setCopied] = useState(false);
 
   const sampleId = '5f0cd287-4f2d-4f26-b43b-f46a7e7aa78c';
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(sampleId);
+  const handleCopy = async () => {
+    try { await navigator.clipboard.writeText(sampleId); } catch { return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -40,7 +40,7 @@ export const ProductPreview: React.FC = () => {
             </button>
           </div>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#1A2129] text-[#7FA3C4] border border-[#2A323C]">
-            scenario-a-live-activation
+            Example · working tree
           </span>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#1A2129] text-[#A7B0BC] border border-[#2A323C]">
             isolated-test
@@ -53,7 +53,7 @@ export const ProductPreview: React.FC = () => {
             to="/dashboard"
             className="inline-flex items-center gap-1 text-[11px] text-[#7FA3C4] hover:underline"
           >
-            <span>Open in Workspace</span>
+            <span>Open Workspace</span>
             <ExternalLink className="w-3 h-3" />
           </Link>
         </div>
@@ -105,10 +105,14 @@ export const ProductPreview: React.FC = () => {
         >
           Evidence Explorer (5)
         </button>
+        {(['timeline','execution','review'] as const).map(tab => <button key={tab} aria-pressed={activeTab===tab} className="demo-tab" onClick={()=>setActiveTab(tab)}>{tab === 'review' ? 'Remediation' : tab === 'execution' ? 'Agent steps' : 'Git timeline'}</button>)}
       </div>
 
       {/* Tab Panel Body */}
       <div className="p-6 space-y-5 bg-[#0C1014]/60">
+        {activeTab === 'timeline' && <ol className="demo-log"><li><time>09:41</time> Commit registered in repository history</li><li><time>09:44</time> Working tree inspected against HEAD</li><li><time>09:46</time> File discrepancy recorded as evidence</li></ol>}
+        {activeTab === 'execution' && <ol className="demo-log"><li>Repository analysis · Compare the index with the working tree</li><li>Evidence collection · Register file references</li><li>Claim validation · Check the explanation against the records</li></ol>}
+        {activeTab === 'review' && <details className="demo-review"><summary>Review recovery decision · Example</summary><p>A second administrator reviews the rationale. Finalizing KEEP_FROZEN preserves the ref freeze. This demonstration sends no operation requests.</p></details>}
         {activeTab === 'overview' && (
           <>
             {/* Top Summary Metrics */}
