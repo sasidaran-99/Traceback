@@ -62,7 +62,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
       const timer = setTimeout(() => {
         const el = document.getElementById(`evidence-card-${highlightedEvidenceId}`);
         if (el && typeof el.scrollIntoView === 'function') {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.scrollIntoView({ behavior: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
         }
       }, 100);
       return () => clearTimeout(timer);
@@ -175,7 +175,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
 
   if (!evidenceItems || evidenceItems.length === 0) {
     return (
-      <div className="p-8 rounded-xl border border-[#1F262E] bg-[#141A20] text-center text-[#6B7585] text-xs">
+      <div className="p-8 rounded-xl border border-[#1F262E] bg-surface text-center text-muted text-xs">
         No evidence items recorded in the evidence registry for this investigation.
       </div>
     );
@@ -186,19 +186,19 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
       {/* Search and Filters Bar */}
       <div className="space-y-3">
         {/* Dynamic Type Filter Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#141A20] border border-[#1F262E]">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-surface border border-[#1F262E]">
           {filterTabs.map((t) => (
             <button
               key={t.value}
               onClick={() => setSelectedType(t.value)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors flex items-center gap-1.5 ${
                 selectedType === t.value
-                  ? 'bg-[#1A2129] text-[#7FA3C4] border border-[#2A323C] shadow-xs'
-                  : 'text-[#6B7585] hover:text-[#E4E8EE]'
+                  ? 'bg-raised text-link border border-line shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <span>{t.label}</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#0C1014] text-[#6B7585] border border-[#1F262E] tabular-nums">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-canvas text-muted border border-[#1F262E] tabular-nums">
                 {t.count}
               </span>
             </button>
@@ -207,19 +207,19 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
 
         {/* Search Bar */}
         <div className="relative">
-          <Search className="w-4 h-4 text-[#6B7585] absolute left-3 top-2.5" />
-          <input
+          <Search className="w-4 h-4 text-muted absolute left-3 top-2.5" />
+          <input aria-label="Search evidence inventory"
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search evidence by ID, filename, summary, or reference..."
-            className="w-full pl-9 pr-9 py-2 rounded-lg border border-[#1F262E] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#6B7585] focus:outline-none focus:border-[#7FA3C4] transition-colors"
+            className="w-full pl-9 pr-9 py-2 rounded-lg border border-[#1F262E] bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none focus:border-[#7FA3C4] transition-colors"
           />
           {searchTerm && (
             <button
               type="button"
               onClick={handleClearSelection}
-              className="absolute right-2.5 top-2.5 p-0.5 rounded text-[#6B7585] hover:text-[#E4E8EE] hover:bg-[#1A2129] transition-colors"
+              className="absolute right-2.5 top-2.5 p-0.5 rounded text-muted hover:text-ink hover:bg-raised transition-colors"
               title="Clear search"
               aria-label="Clear search input"
             >
@@ -230,21 +230,21 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
       </div>
 
       {/* Results Count & Active Filter Indicator */}
-      <div className="text-[11px] font-mono text-[#6B7585] flex flex-wrap items-center justify-between gap-2 px-1">
+      <div className="text-[11px] font-mono text-muted flex flex-wrap items-center justify-between gap-2 px-1">
         <span>
           Showing {filtered.length} of {evidenceItems.length} evidence items
           {selectedType !== 'ALL' && ` (filtered by ${TYPE_LABELS[selectedType] || selectedType})`}
         </span>
         {highlightedEvidenceId && (
           <div className="flex items-center gap-2">
-            <span className="text-[#7FA3C4] flex items-center gap-1">
+            <span className="text-link flex items-center gap-1">
               <span>{preserveInventory ? 'Target evidence item:' : 'Filtering for claim reference:'}</span>
               <strong className="underline">{highlightedEvidenceId}</strong>
             </span>
             <button
               type="button"
               onClick={handleClearSelection}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#1A2129] hover:bg-[#0C1014] text-[#A7B0BC] hover:text-[#7FA3C4] text-[10px] font-mono border border-[#2A323C] transition-colors"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised hover:bg-canvas text-secondary hover:text-link text-[10px] font-mono border border-line transition-colors"
               title="Reset filter and restore all evidence items"
               aria-label="Reset filter and restore all evidence items"
             >
@@ -257,12 +257,12 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
 
       {/* Evidence Items List */}
       {filtered.length === 0 ? (
-        <div className="p-8 rounded-xl border border-[#1F262E] bg-[#141A20] text-center text-[#6B7585] text-xs space-y-3">
+        <div className="p-8 rounded-xl border border-[#1F262E] bg-surface text-center text-muted text-xs space-y-3">
           <p>
             No evidence items match your search or filter criteria
             {searchTerm ? (
               <span>
-                {' '}for <strong className="text-[#E4E8EE] font-mono">"{searchTerm}"</strong>.
+                {' '}for <strong className="text-ink font-mono">"{searchTerm}"</strong>.
               </span>
             ) : '.'}
           </p>
@@ -271,7 +271,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
               <button
                 type="button"
                 onClick={handleClearSelection}
-                className="px-3 py-1.5 rounded-lg bg-[#1A2129] hover:bg-[#0C1014] text-[#7FA3C4] font-mono text-xs border border-[#2A323C] transition-colors inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-raised hover:bg-canvas text-link font-mono text-xs border border-line transition-colors inline-flex items-center gap-1.5"
               >
                 <span>Clear search and show all evidence</span>
               </button>
@@ -291,8 +291,8 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                 key={item.evidenceId}
                 className={`rounded-xl border transition-all duration-300 overflow-hidden ${
                   isHighlighted
-                    ? 'border-[#7FA3C4] ring-1 ring-[#7FA3C4]/60 bg-[#141A20] shadow-md'
-                    : 'border-[#1F262E] bg-[#141A20] hover:border-[#2A323C]'
+                    ? 'border-[#7FA3C4] ring-1 ring-[#7FA3C4]/60 bg-surface shadow-md'
+                    : 'border-[#1F262E] bg-surface hover:border-line'
                 }`}
               >
                 {/* Card Header & Controls */}
@@ -302,7 +302,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                     <button
                       type="button"
                       onClick={(e) => handleCopy(item.evidenceId, e)}
-                      className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0C1014] border border-[#1F262E] font-mono font-bold text-[#E4E8EE] hover:border-[#7FA3C4] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-canvas border border-[#1F262E] font-mono font-bold text-ink hover:border-[#7FA3C4] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] transition-colors cursor-pointer"
                       title="Click to copy Evidence ID"
                       aria-label={`Copy Evidence ID ${item.evidenceId}`}
                     >
@@ -310,7 +310,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                       {copiedId === item.evidenceId ? (
                         <Check className="w-3 h-3 text-[#4FA88A]" />
                       ) : (
-                        <Copy className="w-3 h-3 text-[#6B7585]" />
+                        <Copy className="w-3 h-3 text-muted" />
                       )}
                     </button>
 
@@ -329,7 +329,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                             e.stopPropagation();
                             handleClearSelection();
                           }}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#1A2129] hover:bg-[#0C1014] text-[#A7B0BC] hover:text-[#E4E8EE] text-[10px] font-mono border border-[#2A323C] transition-colors shadow-xs"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-raised hover:bg-canvas text-secondary hover:text-ink text-[10px] font-mono border border-line transition-colors shadow-xs"
                           title="Clear selection and restore all evidence items"
                           aria-label="Clear selection and restore all evidence items"
                         >
@@ -341,11 +341,11 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-[#6B7585] font-mono text-[11px]">
+                    <span className="text-muted font-mono text-[11px]">
                       {item.source}
                     </span>
                     {item.timestamp && (
-                      <span className="text-[#6B7585] font-mono text-[11px]">
+                      <span className="text-muted font-mono text-[11px]">
                         {formatDate(item.timestamp)}
                       </span>
                     )}
@@ -358,7 +358,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                           e.stopPropagation();
                           onInspectEvidence(item);
                         }}
-                        className="p-1 rounded text-[#7FA3C4] hover:text-[#E4E8EE] hover:bg-[#1A2129] transition-colors cursor-pointer flex items-center gap-1"
+                        className="p-1 rounded text-link hover:text-ink hover:bg-raised transition-colors cursor-pointer flex items-center gap-1"
                         title="Inspect this evidence item in Contextual Inspector"
                         aria-label={`Inspect evidence ${item.evidenceId} in Contextual Inspector`}
                       >
@@ -374,7 +374,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                       onClick={() => toggleExpand(item.evidenceId)}
                       aria-expanded={isExpanded}
                       aria-controls={`evidence-details-${item.evidenceId}`}
-                      className="text-[#6B7585] hover:text-[#E4E8EE] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] rounded transition-colors p-1 cursor-pointer flex items-center gap-1"
+                      className="text-muted hover:text-ink focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] rounded transition-colors p-1 cursor-pointer flex items-center gap-1"
                       aria-label={isExpanded ? `Collapse details for ${item.evidenceId}` : `Expand details for ${item.evidenceId}`}
                     >
                       <span className="text-[11px] font-mono hidden sm:inline">
@@ -391,7 +391,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                   onClick={() => toggleExpand(item.evidenceId)}
                   aria-expanded={isExpanded}
                   aria-controls={`evidence-details-${item.evidenceId}`}
-                  className="w-full text-left px-3.5 pb-3 font-sans text-xs text-[#A7B0BC] hover:text-[#E4E8EE] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] transition-colors select-none cursor-pointer"
+                  className="w-full text-left px-3.5 pb-3 font-sans text-xs text-secondary hover:text-ink focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] transition-colors select-none cursor-pointer"
                 >
                   {item.summary}
                 </button>
@@ -402,28 +402,28 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                     id={`evidence-details-${item.evidenceId}`}
                     role="region"
                     aria-labelledby={`evidence-trigger-${item.evidenceId}`}
-                    className="px-3.5 pb-3.5 pt-2 border-t border-[#1F262E] bg-[#0C1014]/60 space-y-3 text-xs font-mono"
+                    className="px-3.5 pb-3.5 pt-2 border-t border-[#1F262E] bg-canvas/60 space-y-3 text-xs font-mono"
                   >
                     {/* Integrity Hash */}
                     {item.integrityHash && (
-                      <div className="flex items-center gap-2 text-[11px] text-[#6B7585]">
-                        <Hash className="w-3 h-3 text-[#7FA3C4]" />
+                      <div className="flex items-center gap-2 text-[11px] text-muted">
+                        <Hash className="w-3 h-3 text-link" />
                         <span>SHA-256:</span>
-                        <code className="text-[#A7B0BC] font-mono">{item.integrityHash}</code>
+                        <code className="text-secondary font-mono">{item.integrityHash}</code>
                       </div>
                     )}
 
                     {/* Original Reference / Bounded Payload Container */}
                     {item.originalReference && (
-                      <div className="p-2.5 rounded-lg bg-[#0C1014] border border-[#1F262E] text-[11px] space-y-1.5">
+                      <div className="p-2.5 rounded-lg bg-canvas border border-[#1F262E] text-[11px] space-y-1.5">
                         <div className="flex items-center justify-between gap-2 pb-1 border-b border-[#1F262E]">
-                          <span className="text-[#6B7585] font-semibold uppercase tracking-wider text-[10px] block">
+                          <span className="text-muted font-semibold uppercase tracking-wider text-[10px] block">
                             Original Reference / Evidence Payload
                           </span>
                           <button
                             type="button"
                             onClick={(e) => handleCopyPayload(item.evidenceId, item.originalReference || '', e)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1A2129] hover:bg-[#2A323C] text-[#A7B0BC] hover:text-[#E4E8EE] text-[10px] font-mono border border-[#2A323C] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-raised hover:bg-[#2A323C] text-secondary hover:text-ink text-[10px] font-mono border border-line focus:outline-none focus-visible:ring-1 focus-visible:ring-[#7FA3C4] transition-colors cursor-pointer"
                             title="Copy raw evidence payload"
                             aria-label={`Copy raw evidence payload for ${item.evidenceId}`}
                           >
@@ -434,14 +434,14 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3 h-3 text-[#6B7585]" />
+                                <Copy className="w-3 h-3 text-muted" />
                                 <span>Copy Payload</span>
                               </>
                             )}
                           </button>
                         </div>
                         <div className="max-h-96 overflow-x-auto overflow-y-auto rounded bg-[#080B0E] p-2.5 border border-[#1F262E]">
-                          <pre className="text-[#E4E8EE] font-mono text-xs whitespace-pre leading-relaxed select-text">
+                          <pre className="text-ink font-mono text-xs whitespace-pre leading-relaxed select-text">
                             {item.originalReference}
                           </pre>
                         </div>
@@ -450,15 +450,15 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
 
                     {/* Metadata attributes */}
                     {hasMetadata && (
-                      <div className="p-2.5 rounded bg-[#0C1014] border border-[#1F262E] space-y-1.5 text-[11px]">
-                        <span className="text-[#6B7585] font-bold block uppercase tracking-wider text-[10px]">
+                      <div className="p-2.5 rounded bg-canvas border border-[#1F262E] space-y-1.5 text-[11px]">
+                        <span className="text-muted font-bold block uppercase tracking-wider text-[10px]">
                           Artifact Metadata
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
                           {Object.entries(item.metadata || {}).map(([k, v]) => (
                             <div key={k} className="flex items-baseline justify-between gap-2">
-                              <span className="text-[#6B7585]">{k}:</span>
-                              <span className="text-[#A7B0BC] font-mono truncate">
+                              <span className="text-muted">{k}:</span>
+                              <span className="text-secondary font-mono truncate">
                                 {typeof v === 'object' ? JSON.stringify(v) : String(v)}
                               </span>
                             </div>

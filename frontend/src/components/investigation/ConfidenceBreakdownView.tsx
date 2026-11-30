@@ -14,7 +14,7 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
 }) => {
   if (!breakdown) {
     return (
-      <div className="p-4 rounded-xl border border-[#1F262E] bg-[#141A20] text-xs text-[#828D9E]">
+      <div className="p-4 rounded-xl border border-[#1F262E] bg-surface text-xs text-muted">
         No confidence breakdown metrics available for this hypothesis.
       </div>
     );
@@ -97,17 +97,17 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
       ];
 
   return (
-    <div className="rounded-xl border border-[#2A323C] bg-[#141A20] p-5 space-y-5 shadow-lg">
+    <div className="rounded-xl border border-line bg-surface p-5 space-y-5 shadow-lg">
       {/* Formula & Overall Score Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#1F262E]">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[#7FA3C4]" />
-            <h3 className="text-xs font-mono uppercase tracking-wider text-[#E4E8EE] font-bold">
+            <TrendingUp className="w-4 h-4 text-link" />
+            <h3 className="text-xs font-mono uppercase tracking-wider text-ink font-bold">
               Deterministic Scoring Formula
             </h3>
           </div>
-          <p className="text-xs font-mono text-[#A7B0BC] mt-1">
+          <p className="text-xs font-mono text-secondary mt-1">
             {isWorkingTree
               ? 'S = T + O + A - C  |  Working-Tree Forensics Mode (Capped at \u2264 85% due to unobserved OS process)'
               : 'S = T + O + A - C  |  Normalized = max(0, S) / 85.0'}
@@ -116,15 +116,15 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
 
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <span className="text-[10px] uppercase font-mono text-[#6B7585] block">Raw Score</span>
-            <span className="font-mono text-sm font-bold text-[#E4E8EE] tabular-nums">
-              {breakdown.rawScore?.toFixed(1) || '0.0'} pts
+            <span className="text-[10px] uppercase font-mono text-muted block">Raw Score</span>
+            <span className="font-mono text-sm font-bold text-ink tabular-nums">
+              {(breakdown.rawScore ?? breakdown.totalRawScore)?.toFixed(1) ?? '—'} pts
             </span>
           </div>
           <div className="h-6 w-px bg-[#2A323C]" />
           <div className="text-right">
-            <span className="text-[10px] font-mono text-[#6B7585] block">Heuristic confidence score</span>
-            <span className="font-mono text-base font-bold text-[#7FA3C4] tabular-nums">
+            <span className="text-[10px] font-mono text-muted block">Heuristic confidence score</span>
+            <span className="font-mono text-base font-bold text-link tabular-nums">
               {breakdown.normalizedScore == null && overallScore == null ? 'Unscored' : formatConfidence(breakdown.normalizedScore ?? overallScore)}
             </span>
           </div>
@@ -134,30 +134,30 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
       {/* Breakdown Terms Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {terms.map((term) => {
-          const pct = Math.min(100, Math.max(0, (term.value / term.max) * 100));
+          const pct = Number.isFinite(term.value) ? Math.min(100, Math.max(0, (term.value / term.max) * 100)) : undefined;
 
           return (
-            <div key={term.key} className="p-3.5 rounded-lg border border-[#1F262E] bg-[#0C1014] space-y-2">
+            <div key={term.key} className="p-3.5 rounded-lg border border-[#1F262E] bg-canvas space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-medium text-[#A7B0BC]">{term.name}</span>
+                <span className="text-xs font-mono font-medium text-secondary">{term.name}</span>
                 <span
                   className={`font-mono text-xs font-bold tabular-nums ${
-                    term.isPenalty && term.value > 0 ? 'text-[#C86A6A]' : 'text-[#E4E8EE]'
+                    term.isPenalty && term.value > 0 ? 'text-[#C86A6A]' : 'text-ink'
                   }`}
                 >
-                  {term.isPenalty && term.value > 0 ? `-${term.value}` : `+${term.value}`} / {term.max}
+                  {pct === undefined ? '—' : term.isPenalty && term.value > 0 ? `-${term.value}` : `+${term.value}`} / {term.max}
                 </span>
               </div>
 
               {/* Progress bar */}
-              <div className="w-full h-1.5 bg-[#1A2129] rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-raised rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full ${term.color}`}
-                  style={{ width: `${pct}%` }}
+                  style={{ width: pct === undefined ? 0 : `${pct}%` }}
                 />
               </div>
 
-              <p className="text-[11px] text-[#6B7585] leading-snug">{term.description}</p>
+              <p className="text-[11px] text-muted leading-snug">{term.description}</p>
             </div>
           );
         })}
@@ -166,12 +166,12 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
       {/* Reasons Lists */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
         {/* Score reasons */}
-        <div className="p-3.5 rounded-lg border border-[#1F262E] bg-[#0C1014]">
+        <div className="p-3.5 rounded-lg border border-[#1F262E] bg-canvas">
           <span className="text-[#4FA88A] text-[11px] font-semibold uppercase tracking-wider block mb-2">
             Positive Scoring Factors ({breakdown.scoreReasons?.length || 0})
           </span>
           {breakdown.scoreReasons && breakdown.scoreReasons.length > 0 ? (
-            <ul className="space-y-1.5 text-[#A7B0BC]">
+            <ul className="space-y-1.5 text-secondary">
               {breakdown.scoreReasons.map((r, i) => (
                 <li key={i} className="flex items-start gap-1.5">
                   <span className="text-[#4FA88A] shrink-0">+</span>
@@ -180,17 +180,17 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
               ))}
             </ul>
           ) : (
-            <span className="text-[#6B7585] italic">No positive factors awarded</span>
+            <span className="text-muted italic">No positive factors awarded</span>
           )}
         </div>
 
         {/* Penalty reasons */}
-        <div className="p-3.5 rounded-lg border border-[#1F262E] bg-[#0C1014]">
+        <div className="p-3.5 rounded-lg border border-[#1F262E] bg-canvas">
           <span className="text-[#C86A6A] text-[11px] font-semibold uppercase tracking-wider block mb-2">
             Penalties Applied ({breakdown.penaltyReasons?.length || 0})
           </span>
           {breakdown.penaltyReasons && breakdown.penaltyReasons.length > 0 ? (
-            <ul className="space-y-1.5 text-[#A7B0BC]">
+            <ul className="space-y-1.5 text-secondary">
               {breakdown.penaltyReasons.map((p, i) => (
                 <li key={i} className="flex items-start gap-1.5">
                   <span className="text-[#C86A6A] shrink-0">-</span>
@@ -199,16 +199,16 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
               ))}
             </ul>
           ) : (
-            <span className="text-[#6B7585] italic">No penalties applied (clean hypothesis)</span>
+            <span className="text-muted italic">No penalties applied (clean hypothesis)</span>
           )}
         </div>
       </div>
 
       {/* Epistemological Caveat Banner */}
-      <div className="p-3 rounded-lg border-l-[3px] border-l-[#C9A24A] border-t border-r border-b border-[#1F262E] bg-[#141A20] text-xs text-[#A7B0BC] flex items-start gap-2.5">
+      <div className="p-3 rounded-lg border-l-[3px] border-l-[#C9A24A] border-t border-r border-b border-[#1F262E] bg-surface text-xs text-secondary flex items-start gap-2.5">
         <AlertTriangle className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
         <p className="leading-relaxed font-sans text-xs">
-          <strong className="font-semibold text-[#E4E8EE]">Decision-Support Notice:</strong> The heuristic confidence score ranks candidate hypotheses based on deterministic factors (temporal proximity, code/config overlap, independent agreement, and contradiction penalties). It represents the relative strength of code/config and temporal correlation among available commits. It does <em>not</em> represent an empirical probability of failure causation or proof of active production deployment.
+          <strong className="font-semibold text-ink">Decision-Support Notice:</strong> The heuristic confidence score ranks candidate hypotheses based on deterministic factors (temporal proximity, code/config overlap, independent agreement, and contradiction penalties). It represents the relative strength of code/config and temporal correlation among available commits. It does <em>not</em> represent an empirical probability of failure causation or proof of active production deployment.
         </p>
       </div>
     </div>

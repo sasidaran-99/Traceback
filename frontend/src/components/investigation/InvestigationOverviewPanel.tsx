@@ -53,10 +53,10 @@ export const InvestigationOverviewPanel: React.FC<InvestigationOverviewPanelProp
   return (
     <div className="space-y-4 font-sans select-none">
       {/* 1. Investigation Configuration Overview Card */}
-      <div className="rounded-xl border border-[#2A323C] bg-[#141A20] p-4 space-y-3.5 shadow-xs">
+      <div className="rounded-xl border border-line bg-surface p-4 space-y-3.5 shadow-xs">
         <div className="flex items-center justify-between pb-2 border-b border-[#1F262E]">
-          <span className="text-xs font-mono font-bold text-[#E4E8EE] uppercase tracking-wider flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#7FA3C4]" />
+          <span className="text-xs font-mono font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-link" />
             Investigation Overview
           </span>
           <span
@@ -83,104 +83,104 @@ export const InvestigationOverviewPanel: React.FC<InvestigationOverviewPanelProp
 
         {/* Configuration Summary Key-Values */}
         <div className="space-y-2 text-xs font-mono">
-          <div className="flex items-center justify-between text-[#B0B8C4]">
-            <span className="text-[#828D9E]">Service:</span>
-            <span className="text-[#E4E8EE] font-semibold truncate max-w-[150px]">
-              {serviceName || <span className="text-[#828D9E] italic">Unset</span>}
+          <div className="flex items-center justify-between text-secondary">
+            <span className="text-muted">Service:</span>
+            <span className="text-ink font-semibold truncate max-w-[150px]">
+              {serviceName || <span className="text-muted italic">Unset</span>}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-[#B0B8C4]">
-            <span className="text-[#828D9E]">Environment:</span>
-            <span className="text-[#7FA3C4] font-semibold">
-              {environment || <span className="text-[#828D9E] italic">Unset</span>}
+          <div className="flex items-center justify-between text-secondary">
+            <span className="text-muted">Environment:</span>
+            <span className="text-link font-semibold">
+              {environment || <span className="text-muted italic">Unset</span>}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-[#B0B8C4]">
-            <span className="text-[#828D9E]">Investigation Mode:</span>
-            <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-[#1A2129] text-[#7FA3C4] border border-[#2A323C]">
+          <div className="flex items-center justify-between text-secondary">
+            <span className="text-muted">Investigation Mode:</span>
+            <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-raised text-link border border-line">
               {investigationMode === 'RUNTIME_FAILURE'
                 ? 'Runtime Execution'
                 : 'Working-Tree Delta'}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-[#B0B8C4]">
-            <span className="text-[#828D9E]">Target Repository:</span>
+          <div className="flex items-center justify-between text-secondary">
+            <span className="text-muted">Target Repository:</span>
             <span
-              className="text-[#E4E8EE] truncate max-w-[150px]"
+              className="text-ink truncate max-w-[150px]"
               title={repositoryPath || 'None'}
             >
               {getRepoBasename(repositoryPath)}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-[#B0B8C4] pt-1 border-t border-[#1F262E]">
-            <span className="text-[#828D9E]">Pre-Incident Window:</span>
-            <span className="text-[#E4E8EE]">{windowMinutes} minutes</span>
+          <div className="flex items-center justify-between text-secondary pt-1 border-t border-[#1F262E]">
+            <span className="text-muted">Pre-Incident Window:</span>
+            <span className="text-ink">{windowMinutes} minutes</span>
           </div>
 
-          <div className="flex items-center justify-between text-[#B0B8C4]">
-            <span className="text-[#828D9E]">Search Depth:</span>
-            <span className="text-[#E4E8EE]">Max {maxCommits} commits</span>
+          <div className="flex items-center justify-between text-secondary">
+            <span className="text-muted">Search Depth:</span>
+            <span className="text-ink">Max {maxCommits} commits</span>
           </div>
         </div>
       </div>
 
       {/* 2. What TraceBack Will Do (Educational / Architectural Flow) */}
-      <div className="rounded-xl border border-[#2A323C] bg-[#141A20] p-4 space-y-3 shadow-xs">
-        <span className="text-xs font-mono font-bold text-[#E4E8EE] uppercase tracking-wider flex items-center gap-1.5">
-          <Cpu className="w-3.5 h-3.5 text-[#7FA3C4]" />
+      <div className="rounded-xl border border-line bg-surface p-4 space-y-3 shadow-xs">
+        <span className="text-xs font-mono font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
+          <Cpu className="w-3.5 h-3.5 text-link" />
           What TraceBack Will Do
         </span>
 
-        <ol className="space-y-2.5 text-xs text-[#B0B8C4] font-sans">
+        <ol className="space-y-2.5 text-xs text-secondary font-sans">
           <li className="flex items-start gap-2">
-            <span className="w-4 h-4 rounded bg-[#1A2129] text-[#7FA3C4] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-[#2A323C]">
+            <span className="w-4 h-4 rounded bg-raised text-link font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-line">
               1
             </span>
             <span>
-              <strong className="text-[#E4E8EE]">Parse telemetry</strong> — Extracts exception class, failing method, and exact line coordinates.
+              <strong className="text-ink">Parse telemetry</strong> — Extracts exception class, failing method, and exact line coordinates.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="w-4 h-4 rounded bg-[#1A2129] text-[#7FA3C4] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-[#2A323C]">
+            <span className="w-4 h-4 rounded bg-raised text-link font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-line">
               2
             </span>
             <span>
-              <strong className="text-[#E4E8EE]">Inspect repository changes</strong> — Scans commits within the {windowMinutes}m pre-incident window.
+              <strong className="text-ink">Inspect repository changes</strong> — Scans commits within the {windowMinutes}m pre-incident window.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="w-4 h-4 rounded bg-[#1A2129] text-[#7FA3C4] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-[#2A323C]">
+            <span className="w-4 h-4 rounded bg-raised text-link font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-line">
               3
             </span>
             <span>
-              <strong className="text-[#E4E8EE]">Correlate evidence</strong> — Computes temporal ($T$), code overlap ($O$), and multi-signal agreement ($A$).
+              <strong className="text-ink">Correlate evidence</strong> — Computes temporal ($T$), code overlap ($O$), and multi-signal agreement ($A$).
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="w-4 h-4 rounded bg-[#1A2129] text-[#7FA3C4] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-[#2A323C]">
+            <span className="w-4 h-4 rounded bg-raised text-link font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-line">
               4
             </span>
             <span>
-              <strong className="text-[#E4E8EE]">AI cognitive synthesis</strong> — Evaluates candidate hypotheses and verification steps via Gemini Flash.
+              <strong className="text-ink">AI cognitive synthesis</strong> — Evaluates candidate hypotheses and verification steps via Gemini Flash.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="w-4 h-4 rounded bg-[#1A2129] text-[#7FA3C4] font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-[#2A323C]">
+            <span className="w-4 h-4 rounded bg-raised text-link font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 border border-line">
               5
             </span>
             <span>
-              <strong className="text-[#E4E8EE]">Produce dossier</strong> — Delivers an evidence-grounded report with SHA-256 registered checksums.
+              <strong className="text-ink">Produce dossier</strong> — Delivers an evidence-grounded report with SHA-256 registered checksums.
             </span>
           </li>
         </ol>
 
         {/* Evidence Dependency Discloser */}
-        <div className="p-2.5 rounded-lg bg-[#0C1014] border border-[#1F262E] text-[11px] text-[#828D9E] flex items-start gap-2 leading-relaxed">
-          <Info className="w-3.5 h-3.5 text-[#7FA3C4] shrink-0 mt-0.5" />
+        <div className="p-2.5 rounded-lg bg-canvas border border-[#1F262E] text-[11px] text-muted flex items-start gap-2 leading-relaxed">
+          <Info className="w-3.5 h-3.5 text-link shrink-0 mt-0.5" />
           <span>
             Notice: Final root-cause verdicts depend strictly on verifiable repository diffs and telemetry evidence.
           </span>
@@ -188,18 +188,18 @@ export const InvestigationOverviewPanel: React.FC<InvestigationOverviewPanelProp
       </div>
 
       {/* 3. Demo Case Quick-Loader */}
-      <div className="rounded-xl border border-[#2A323C] bg-[#141A20] p-4 space-y-3 shadow-xs">
+      <div className="rounded-xl border border-line bg-surface p-4 space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-mono font-bold text-[#B0B8C4] uppercase tracking-wider flex items-center gap-1.5">
-            <HelpCircle className="w-3.5 h-3.5 text-[#7FA3C4]" />
+          <span className="text-xs font-mono font-bold text-secondary uppercase tracking-wider flex items-center gap-1.5">
+            <HelpCircle className="w-3.5 h-3.5 text-link" />
             Sample Failure Fixtures
           </span>
-          <span className="text-[10px] font-mono text-[#7FA3C4] px-1.5 py-0.5 rounded bg-[#1A2129] border border-[#2A323C]">
+          <span className="text-[10px] font-mono text-link px-1.5 py-0.5 rounded bg-raised border border-line">
             Demo Preset
           </span>
         </div>
 
-        <p className="text-xs text-[#828D9E] font-sans">
+        <p className="text-xs text-muted font-sans">
           Load verified failure fixtures to test autonomous diagnosis (does not insert database records until started):
         </p>
 
@@ -207,19 +207,19 @@ export const InvestigationOverviewPanel: React.FC<InvestigationOverviewPanelProp
           <button
             type="button"
             onClick={onLoadHikariCP}
-            className="w-full px-3 py-2 rounded-lg bg-[#0C1014] hover:bg-[#1A2129] text-[#E4E8EE] border border-[#2A323C] hover:border-[#7FA3C4]/50 text-xs transition-colors text-left flex items-center justify-between"
+            className="w-full px-3 py-2 rounded-lg bg-canvas hover:bg-raised text-ink border border-line hover:border-[#7FA3C4]/50 text-xs transition-colors text-left flex items-center justify-between"
           >
             <span>Scenario B: HikariCP Pool Timeout</span>
-            <span className="text-[10px] text-[#7FA3C4]">Load Fixture &rarr;</span>
+            <span className="text-[10px] text-link">Load Fixture &rarr;</span>
           </button>
 
           <button
             type="button"
             onClick={onLoadPaymentRegression}
-            className="w-full px-3 py-2 rounded-lg bg-[#0C1014] hover:bg-[#1A2129] text-[#E4E8EE] border border-[#2A323C] hover:border-[#7FA3C4]/50 text-xs transition-colors text-left flex items-center justify-between"
+            className="w-full px-3 py-2 rounded-lg bg-canvas hover:bg-raised text-ink border border-line hover:border-[#7FA3C4]/50 text-xs transition-colors text-left flex items-center justify-between"
           >
             <span>Scenario A: Division by Zero</span>
-            <span className="text-[10px] text-[#7FA3C4]">Load Fixture &rarr;</span>
+            <span className="text-[10px] text-link">Load Fixture &rarr;</span>
           </button>
         </div>
       </div>

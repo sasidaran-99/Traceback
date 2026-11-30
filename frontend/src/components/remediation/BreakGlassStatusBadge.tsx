@@ -33,9 +33,9 @@ export const BreakGlassStatusBadge: React.FC<BreakGlassStatusBadgeProps> = ({
       // Deliberately uses a solemn indigo/slate security theme, NOT a green "Recovery successful" badge
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#3A6C96]/20 border border-[#3A6C96]/50 text-[#7FA3C4] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#3A6C96]/20 border border-[#3A6C96]/50 text-link ${className}`}
         >
-          <Lock className="w-3 h-3 text-[#7FA3C4]" />
+          <Lock className="w-3 h-3 text-link" />
           <span>EXECUTED_KEPT_FROZEN</span>
         </span>
       );
@@ -53,9 +53,9 @@ export const BreakGlassStatusBadge: React.FC<BreakGlassStatusBadgeProps> = ({
     case 'EXPIRED':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#2A323C]/50 border border-[#2A323C] text-[#A7B0BC] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#2A323C]/50 border border-line text-secondary ${className}`}
         >
-          <AlertCircle className="w-3 h-3 text-[#6B7585]" />
+          <AlertCircle className="w-3 h-3 text-muted" />
           <span>EXPIRED</span>
         </span>
       );
@@ -63,9 +63,9 @@ export const BreakGlassStatusBadge: React.FC<BreakGlassStatusBadgeProps> = ({
     case 'CANCELLED':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#2A323C]/50 border border-[#2A323C] text-[#A7B0BC] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#2A323C]/50 border border-line text-secondary ${className}`}
         >
-          <MinusCircle className="w-3 h-3 text-[#6B7585]" />
+          <MinusCircle className="w-3 h-3 text-muted" />
           <span>CANCELLED</span>
         </span>
       );
@@ -83,7 +83,7 @@ export const BreakGlassStatusBadge: React.FC<BreakGlassStatusBadgeProps> = ({
     default:
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#2A323C]/50 border border-[#2A323C] text-[#A7B0BC] ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-[#2A323C]/50 border border-line text-secondary ${className}`}
         >
           <span>{status}</span>
         </span>

@@ -14,7 +14,7 @@ export const Header: React.FC = () => {
 
     if (path === '/' || path === '/dashboard') {
       return (
-        <h1 className="text-sm font-sans font-semibold text-[#E4E8EE] tracking-tight">
+        <h1 className="text-sm font-sans font-semibold text-ink tracking-tight">
           System Overview
         </h1>
       );
@@ -23,11 +23,11 @@ export const Header: React.FC = () => {
     if (path === '/new' || path === '/investigations/new') {
       return (
         <div className="flex items-center gap-2 text-xs font-sans">
-          <Link to="/dashboard" className="text-[#6B7585] hover:text-[#A7B0BC] transition-colors">
+          <Link to="/dashboard" className="text-muted hover:text-secondary transition-colors">
             Overview
           </Link>
           <span className="text-[#2A323C]">/</span>
-          <h1 className="text-sm font-sans font-semibold text-[#E4E8EE] tracking-tight">
+          <h1 className="text-sm font-sans font-semibold text-ink tracking-tight">
             New Investigation
           </h1>
         </div>
@@ -37,11 +37,11 @@ export const Header: React.FC = () => {
     if (path === '/history' || path === '/investigations') {
       return (
         <div className="flex items-center gap-2 text-xs font-sans">
-          <Link to="/dashboard" className="text-[#6B7585] hover:text-[#A7B0BC] transition-colors">
+          <Link to="/dashboard" className="text-muted hover:text-secondary transition-colors">
             Overview
           </Link>
           <span className="text-[#2A323C]">/</span>
-          <h1 className="text-sm font-sans font-semibold text-[#E4E8EE] tracking-tight">
+          <h1 className="text-sm font-sans font-semibold text-ink tracking-tight">
             History
           </h1>
         </div>
@@ -51,11 +51,11 @@ export const Header: React.FC = () => {
     if (path === '/settings') {
       return (
         <div className="flex items-center gap-2 text-xs font-sans">
-          <Link to="/dashboard" className="text-[#6B7585] hover:text-[#A7B0BC] transition-colors">
+          <Link to="/dashboard" className="text-muted hover:text-secondary transition-colors">
             Overview
           </Link>
           <span className="text-[#2A323C]">/</span>
-          <h1 className="text-sm font-sans font-semibold text-[#E4E8EE] tracking-tight">
+          <h1 className="text-sm font-sans font-semibold text-ink tracking-tight">
             Settings
           </h1>
         </div>
@@ -67,14 +67,14 @@ export const Header: React.FC = () => {
       const shortId = invId.length > 8 ? `${invId.substring(0, 8)}...` : invId;
       return (
         <div className="flex items-center gap-2 text-xs font-sans">
-          <Link to="/history" className="text-[#6B7585] hover:text-[#A7B0BC] transition-colors">
+          <Link to="/history" className="text-muted hover:text-secondary transition-colors">
             History
           </Link>
           <span className="text-[#2A323C]">/</span>
-          <h1 className="text-sm font-sans font-semibold text-[#E4E8EE] tracking-tight flex items-center gap-2">
+          <h1 className="text-sm font-sans font-semibold text-ink tracking-tight flex items-center gap-2">
             <span>Dossier</span>
             <span
-              className="font-mono text-xs text-[#7FA3C4] px-1.5 py-0.5 rounded bg-[#141A20] border border-[#2A323C] font-normal"
+              className="font-mono text-xs text-link px-1.5 py-0.5 rounded bg-surface border border-line font-normal"
               title={invId}
             >
               {shortId}
@@ -85,7 +85,7 @@ export const Header: React.FC = () => {
     }
 
     return (
-      <h1 className="text-sm font-sans font-semibold text-[#E4E8EE] tracking-tight">
+      <h1 className="text-sm font-sans font-semibold text-ink tracking-tight">
         Workbench
       </h1>
     );
@@ -105,7 +105,7 @@ export const Header: React.FC = () => {
           type="button"
           onClick={() => checkHealth()}
           title={`Backend Engine: ${isOnline ? 'ONLINE' : 'OFFLINE'} (Click to re-ping)`}
-          className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-xs font-mono text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors focus:outline-none focus:border-[#7FA3C4]"
+          className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-line bg-surface hover:bg-raised text-xs font-mono text-secondary hover:text-ink transition-colors focus:outline-none focus:border-[#7FA3C4]"
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
@@ -116,11 +116,11 @@ export const Header: React.FC = () => {
                 : 'bg-[#C86A6A]'
             }`}
           />
-          <Server className="w-3.5 h-3.5 text-[#6B7585]" />
+          <Server className="w-3.5 h-3.5 text-muted" />
           <span className="text-[11px] font-medium font-sans">
             {isChecking ? 'SYNCING' : isOnline ? 'API CONNECTED' : 'BACKEND OFFLINE'}
           </span>
-          <RefreshCw className={`w-3 h-3 text-[#6B7585] ${isChecking ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3 h-3 text-muted ${isChecking ? 'animate-spin' : ''}`} />
         </button>
 
         {!isOnline && (
@@ -138,12 +138,12 @@ export const Header: React.FC = () => {
             type="button"
             onClick={openPersonaModal}
             title={`Signed in as ${user.subject} (${user.roles.join(', ')}). Click to switch development persona or sign out.`}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-xs transition-colors focus:outline-none focus:border-[#7FA3C4]"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-line bg-surface hover:bg-raised text-xs transition-colors focus:outline-none focus:border-[#7FA3C4]"
           >
             <div className="w-1.5 h-1.5 rounded-full bg-[#4FA88A]" />
-            <User className="w-3.5 h-3.5 text-[#7FA3C4]" />
-            <span className="font-mono text-[11px] text-[#E4E8EE] font-medium">{user.subject}</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[#1A2129] border border-[#2A323C] text-[#C9A24A] font-semibold">
+            <User className="w-3.5 h-3.5 text-link" />
+            <span className="font-mono text-[11px] text-ink font-medium">{user.subject}</span>
+            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-raised border border-line text-[#C9A24A] font-semibold">
               {user.roles[0] || 'VIEWER'}
             </span>
           </button>
@@ -162,7 +162,7 @@ export const Header: React.FC = () => {
         {/* Primary Page Action - Action Blue (on pages other than /new) */}
         {location.pathname !== '/new' && location.pathname !== '/investigations/new' && (
           <Link
-            to="/new"
+            aria-label="New Investigation" to="/new"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-sans font-medium bg-[#3A6C96] hover:bg-[#457CAB] text-white transition-colors shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" />

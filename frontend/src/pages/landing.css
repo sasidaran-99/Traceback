@@ -39,3 +39,9 @@
 
 .demo-tab {padding:8px 12px;white-space:nowrap}.demo-tab[aria-pressed=true]{border-bottom:2px solid var(--signal)}
 .demo-log li,.demo-review {border-left:2px solid #8ea478;padding:10px 16px;font-size:14px}.demo-log time{font-family:var(--font-mono);margin-right:14px}
+
+.directional-trace {opacity:0}.trace-figure[data-running=true] .directional-trace {opacity:.8;animation:signal-flow 3.6s linear infinite}
+@keyframes signal-flow {to{stroke-dashoffset:-569}}
+.chapter-list article>div {transition:transform .4s var(--ease)}.chapter-list article[data-current=true]>div {transform:translateX(4px)}
+.chapter-meter i {transition:background .25s}
+@media(prefers-reduced-motion:reduce){.directional-trace{display:none}.chapter-list article[data-current=true]>div{transform:none}}

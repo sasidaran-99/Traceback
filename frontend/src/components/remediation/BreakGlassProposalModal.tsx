@@ -122,16 +122,16 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
     <Modal label="Propose break-glass review" onClose={onClose} busy={isSubmitting}>
       <div className="bg-[#0E1216] border border-[#1F262E] w-full max-w-2xl rounded-lg shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-xs">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#1F262E] bg-[#141A20]/60">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#1F262E] bg-surface/60">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 rounded bg-[#C9A24A]/10 border border-[#C9A24A]/30 text-[#C9A24A]">
               <Shield className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#E4E8EE]">
+              <h2 className="text-sm font-semibold text-ink">
                 Propose Dual-Custody Break-Glass Decision
               </h2>
-              <p className="text-[11px] text-[#A7B0BC] font-mono">
+              <p className="text-[11px] text-secondary font-mono">
                 Operation: {operation.id.substring(0, 8)}... (RECOVERY_REQUIRED)
               </p>
             </div>
@@ -139,7 +139,7 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1 rounded text-[#6B7585] hover:text-[#E4E8EE] hover:bg-[#1A2129] transition-colors"
+            className="p-1 rounded text-muted hover:text-ink hover:bg-raised transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -149,40 +149,40 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
           {/* Dual-Custody Notice */}
           <div className="p-3 rounded bg-[#3A6C96]/10 border border-[#3A6C96]/30 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[#7FA3C4] font-semibold">
+            <div className="flex items-center gap-1.5 text-link font-semibold">
               <KeyRound className="w-3.5 h-3.5" />
               <span>Dual-Custody Security Guardrail</span>
             </div>
-            <p className="text-[#A7B0BC] leading-relaxed text-[11px]">
+            <p className="text-secondary leading-relaxed text-[11px]">
               Submitting this proposal initiates a multi-administrator workflow. A{' '}
-              <strong className="text-[#E4E8EE]">different administrator</strong> must review and
+              <strong className="text-ink">different administrator</strong> must review and
               finalize this request. You will not be permitted to approve your own proposal.
             </p>
           </div>
 
           {/* Operation Immutable Context Box */}
           <div className="p-3.5 rounded bg-[#0A0D11] border border-[#1F262E] space-y-2.5 font-mono">
-            <span className="text-[10px] uppercase tracking-wider text-[#6B7585] font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-muted font-semibold block">
               Immutable Target Context
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
               <div>
-                <span className="text-[#6B7585]">Target Ref:</span>{' '}
-                <span className="text-[#E4E8EE] font-semibold">{operation.targetRef}</span>
+                <span className="text-muted">Target Ref:</span>{' '}
+                <span className="text-ink font-semibold">{operation.targetRef}</span>
               </div>
               <div>
-                <span className="text-[#6B7585]">Fencing Token:</span>{' '}
-                <span className="text-[#7FA3C4] font-semibold">{operation.fencingToken ?? 'N/A'}</span>
+                <span className="text-muted">Fencing Token:</span>{' '}
+                <span className="text-link font-semibold">{operation.fencingToken ?? 'N/A'}</span>
               </div>
               <div>
-                <span className="text-[#6B7585]">Old Commit SHA:</span>{' '}
-                <span className="text-[#A7B0BC]">
+                <span className="text-muted">Old Commit SHA:</span>{' '}
+                <span className="text-secondary">
                   {operation.expectedOldSha ? operation.expectedOldSha.substring(0, 10) : 'None'}
                 </span>
               </div>
               <div>
-                <span className="text-[#6B7585]">Proposed SHA:</span>{' '}
-                <span className="text-[#A7B0BC]">
+                <span className="text-muted">Proposed SHA:</span>{' '}
+                <span className="text-secondary">
                   {operation.proposedNewSha ? operation.proposedNewSha.substring(0, 10) : 'None'}
                 </span>
               </div>
@@ -191,20 +191,20 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
 
           {/* Decision Selection (Immutable KEEP_FROZEN) */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-[#E4E8EE]">
+            <label className="block text-xs font-semibold text-ink">
               Requested Decision <span className="text-[#C86A6A]">*</span>
             </label>
-            <div className="p-3 rounded bg-[#141A20] border border-[#3A6C96]/40 flex items-center justify-between">
+            <div className="p-3 rounded bg-surface border border-[#3A6C96]/40 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#7FA3C4]" />
+                <Lock className="w-4 h-4 text-link" />
                 <div>
-                  <span className="font-mono font-semibold text-[#7FA3C4]">KEEP_FROZEN</span>
-                  <p className="text-[11px] text-[#A7B0BC] mt-0.5">
+                  <span className="font-mono font-semibold text-link">KEEP_FROZEN</span>
+                  <p className="text-[11px] text-secondary mt-0.5">
                     Retain target ref lock. Git recovery is NOT executed.
                   </p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#3A6C96]/20 text-[#7FA3C4] border border-[#3A6C96]/40">
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#3A6C96]/20 text-link border border-[#3A6C96]/40">
                 Only Permitted Decision
               </span>
             </div>
@@ -213,10 +213,10 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
           {/* Rationale Textarea */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="proposal-rationale" className="block text-xs font-semibold text-[#E4E8EE]">
+              <label htmlFor="proposal-rationale" className="block text-xs font-semibold text-ink">
                 Forensic Proposal Rationale <span className="text-[#C86A6A]">*</span>
               </label>
-              <span className="font-mono text-[10px] text-[#6B7585]">
+              <span className="font-mono text-[10px] text-muted">
                 {rationale.length} / 2000 chars (min 10)
               </span>
             </div>
@@ -228,7 +228,7 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
               rows={4}
               maxLength={2000}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 rounded bg-[#141A20] border border-[#2A323C] focus:border-[#3A6C96] focus:outline-hidden text-[#E4E8EE] placeholder-[#6B7585] text-xs resize-y"
+              className="w-full px-3 py-2 rounded bg-surface border border-line focus:border-[#3A6C96] focus:outline-hidden text-ink placeholder-[#6B7585] text-xs resize-y"
             />
           </div>
 
@@ -241,19 +241,19 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
                   checked={includeEvidenceTriad}
                   onChange={(e) => setIncludeEvidenceTriad(e.target.checked)}
                   disabled={isSubmitting}
-                  className="rounded bg-[#141A20] border-[#2A323C] text-[#3A6C96] focus:ring-0"
+                  className="rounded bg-surface border-line text-[#3A6C96] focus:ring-0"
                 />
-                <span className="text-xs font-semibold text-[#E4E8EE]">
+                <span className="text-xs font-semibold text-ink">
                   Attach Evidence Triad (Optional)
                 </span>
               </label>
-              <span className="text-[10px] font-mono text-[#6B7585]">All 3 required if attached</span>
+              <span className="text-[10px] font-mono text-muted">All 3 required if attached</span>
             </div>
 
             {includeEvidenceTriad && (
               <div className="space-y-2.5 pt-1">
                 <div>
-                  <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1">
+                  <label className="block text-[11px] font-medium text-secondary mb-1">
                     Evidence Digest (SHA-256 Hex, 64 chars)
                   </label>
                   <input
@@ -263,13 +263,13 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
                     placeholder="e.g. 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
                     maxLength={64}
                     disabled={isSubmitting}
-                    className="w-full px-2.5 py-1.5 rounded bg-[#141A20] border border-[#2A323C] focus:border-[#3A6C96] focus:outline-hidden text-[#E4E8EE] font-mono text-[11px]"
+                    className="w-full px-2.5 py-1.5 rounded bg-surface border border-line focus:border-[#3A6C96] focus:outline-hidden text-ink font-mono text-[11px]"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1">
+                    <label className="block text-[11px] font-medium text-secondary mb-1">
                       Evidence Bundle Ref (max 255)
                     </label>
                     <input
@@ -279,11 +279,11 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
                       placeholder="e.g. s3://audit/bundle-001.tar.gz"
                       maxLength={255}
                       disabled={isSubmitting}
-                      className="w-full px-2.5 py-1.5 rounded bg-[#141A20] border border-[#2A323C] focus:border-[#3A6C96] focus:outline-hidden text-[#E4E8EE] font-mono text-[11px]"
+                      className="w-full px-2.5 py-1.5 rounded bg-surface border border-line focus:border-[#3A6C96] focus:outline-hidden text-ink font-mono text-[11px]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#A7B0BC] mb-1">
+                    <label className="block text-[11px] font-medium text-secondary mb-1">
                       Evidence Bundle Version (max 64)
                     </label>
                     <input
@@ -293,7 +293,7 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
                       placeholder="e.g. v1.0.0"
                       maxLength={64}
                       disabled={isSubmitting}
-                      className="w-full px-2.5 py-1.5 rounded bg-[#141A20] border border-[#2A323C] focus:border-[#3A6C96] focus:outline-hidden text-[#E4E8EE] font-mono text-[11px]"
+                      className="w-full px-2.5 py-1.5 rounded bg-surface border border-line focus:border-[#3A6C96] focus:outline-hidden text-ink font-mono text-[11px]"
                     />
                   </div>
                 </div>
@@ -318,7 +318,7 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3.5 py-1.5 rounded text-xs font-medium border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors"
+              className="px-3.5 py-1.5 rounded text-xs font-medium border border-line bg-surface hover:bg-raised text-secondary hover:text-ink transition-colors"
             >
               Cancel
             </button>

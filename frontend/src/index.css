@@ -4,24 +4,34 @@
 
 @layer base {
   :root {
+    --trace-canvas: 16 20 22;
+    --trace-surface: 23 28 31;
+    --trace-raised: 32 39 42;
+    --trace-line: 53 64 69;
+    --trace-ink: 238 241 237;
+    --trace-secondary: 187 197 195;
+    --trace-muted: 163 173 175;
+    --trace-signal: 196 238 131;
+    --trace-link: 145 207 203;
+
     color-scheme: dark;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
     /* TraceBack 2.0 Neutral Graphite Design Tokens */
-    --bg-app: #0C1014;
+    --bg-app: rgb(var(--trace-canvas));
     --bg-sidebar: #0E1216;
-    --bg-surface: #141A20;
-    --bg-elevated: #1A2129;
+    --bg-surface: rgb(var(--trace-surface));
+    --bg-elevated: rgb(var(--trace-raised));
 
     --border-subtle: #1F262E;
-    --border-default: #2A323C;
+    --border-default: rgb(var(--trace-line));
 
-    --text-primary: #E4E8EE;
-    --text-secondary: #B0B8C4;
-    --text-muted: #828D9E;
+    --text-primary: rgb(var(--trace-ink));
+    --text-secondary: rgb(var(--trace-secondary));
+    --text-muted: rgb(var(--trace-muted));
 
-    --accent: #7FA3C4;
+    --accent: rgb(var(--trace-link));
     --action: #3A6C96;
     --action-hover: #457CAB;
 

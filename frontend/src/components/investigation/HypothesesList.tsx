@@ -37,9 +37,9 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
 
   if (!hypotheses || hypotheses.length === 0) {
     return (
-      <div className="p-8 rounded-xl border border-[#1F262E] bg-[#141A20] text-center text-[#A7B0BC] text-xs space-y-2">
-        <FileSearch className="w-6 h-6 mx-auto text-[#6B7585] mb-1" />
-        <p className="font-mono text-[#E4E8EE]">
+      <div className="p-8 rounded-xl border border-[#1F262E] bg-surface text-center text-secondary text-xs space-y-2">
+        <FileSearch className="w-6 h-6 mx-auto text-muted mb-1" />
+        <p className="font-mono text-ink">
           No persisted hypothesis records are available for this investigation. See the agent&apos;s confirmed forensic conclusion and supporting evidence below.
         </p>
       </div>
@@ -49,22 +49,22 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
   return (
     <div className="space-y-3">
       {/* View Mode Toggle Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[#1F262E] bg-[#141A20] shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[#1F262E] bg-surface shadow-xs">
         <div className="flex items-center gap-2">
-          <GitBranch className="w-4 h-4 text-[#7FA3C4]" />
-          <span className="font-mono text-xs font-semibold text-[#E4E8EE]">
+          <GitBranch className="w-4 h-4 text-link" />
+          <span className="font-mono text-xs font-semibold text-ink">
             Candidate Hypotheses ({hypotheses.length})
           </span>
         </div>
 
-        <div className="flex items-center gap-1 font-mono text-xs bg-[#0C1014] p-0.5 rounded-lg border border-[#1F262E]">
+        <div className="flex items-center gap-1 font-mono text-xs bg-canvas p-0.5 rounded-lg border border-[#1F262E]">
           <button
             type="button"
             onClick={() => setViewMode('cards')}
             className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
               viewMode === 'cards'
-                ? 'bg-[#1A2129] text-[#7FA3C4] border border-[#2A323C] font-semibold'
-                : 'text-[#6B7585] hover:text-[#A7B0BC]'
+                ? 'bg-raised text-link border border-line font-semibold'
+                : 'text-muted hover:text-secondary'
             }`}
             aria-pressed={viewMode === 'cards'}
           >
@@ -75,8 +75,8 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
             onClick={() => setViewMode('matrix')}
             className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
               viewMode === 'matrix'
-                ? 'bg-[#1A2129] text-[#7FA3C4] border border-[#2A323C] font-semibold'
-                : 'text-[#6B7585] hover:text-[#A7B0BC]'
+                ? 'bg-raised text-link border border-line font-semibold'
+                : 'text-muted hover:text-secondary'
             }`}
             aria-pressed={viewMode === 'matrix'}
           >
@@ -87,11 +87,11 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
 
       {/* MATRIX VIEW */}
       {viewMode === 'matrix' ? (
-        <div className="rounded-xl border border-[#1F262E] bg-[#141A20] overflow-hidden shadow-xs">
+        <div className="rounded-xl border border-[#1F262E] bg-surface overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
-                <tr className="border-b border-[#1F262E] bg-[#0C1014] text-[#6B7585] uppercase text-[10px] tracking-wider">
+                <tr className="border-b border-[#1F262E] bg-canvas text-muted uppercase text-[10px] tracking-wider">
                   <th className="py-3 px-3 w-12 text-center">Rank</th>
                   <th className="py-3 px-3">Candidate Hypothesis</th>
                   <th className="py-3 px-3 w-28">Status</th>
@@ -130,8 +130,8 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                     <tr
                       key={hypKey}
                       onClick={() => onInspectHypothesis?.(h)}
-                      className={`hover:bg-[#1A2129]/60 transition-colors cursor-pointer ${
-                        isTop ? 'bg-[#141A20]' : 'bg-[#141A20]/80'
+                      className={`hover:bg-raised/60 transition-colors cursor-pointer ${
+                        isTop ? 'bg-surface' : 'bg-surface/80'
                       }`}
                     >
                       {/* Rank */}
@@ -139,8 +139,8 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                         <span
                           className={`inline-block px-1.5 py-0.5 rounded text-xs font-bold border tabular-nums ${
                             isTop
-                              ? 'bg-[#1A2129] text-[#7FA3C4] border-[#2A323C]'
-                              : 'bg-[#0C1014] text-[#A7B0BC] border-[#1F262E]'
+                              ? 'bg-raised text-link border-line'
+                              : 'bg-canvas text-secondary border-[#1F262E]'
                           }`}
                         >
                           #{h.rank}
@@ -149,12 +149,12 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
 
                       {/* Summary & Commit */}
                       <td className="py-3 px-3 font-sans">
-                        <div className="font-semibold text-[#E4E8EE] line-clamp-2">
+                        <div className="font-semibold text-ink line-clamp-2">
                           {h.summary}
                         </div>
                         {h.commitSha && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#A7B0BC] mt-1 bg-[#0C1014] px-1.5 py-0.2 rounded border border-[#1F262E]">
-                            <GitCommit className="w-2.5 h-2.5 text-[#7FA3C4]" />
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-secondary mt-1 bg-canvas px-1.5 py-0.2 rounded border border-[#1F262E]">
+                            <GitCommit className="w-2.5 h-2.5 text-link" />
                             {h.commitSha.substring(0, 7)}
                           </span>
                         )}
@@ -172,8 +172,8 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                             h.confidenceScore >= 0.7
                               ? 'text-[#4FA88A]'
                               : h.confidenceScore >= 0.4
-                              ? 'text-[#7FA3C4]'
-                              : 'text-[#6B7585]'
+                              ? 'text-link'
+                              : 'text-muted'
                           }`}
                         >
                           {h.confidenceScore == null ? 'Unscored' : formatConfidence(h.confidenceScore)}
@@ -183,7 +183,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                       {/* Factor T */}
                       <td
                         className={`py-3 px-2 text-center tabular-nums ${
-                          tPoints === '—' ? 'text-[#6B7585]' : 'text-[#7FA3C4]'
+                          tPoints === '—' ? 'text-muted' : 'text-link'
                         }`}
                         title={tPoints === '—' ? 'Factor unavailable for candidate' : `Temporal proximity: ${tPoints}`}
                       >
@@ -193,7 +193,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                       {/* Factor O */}
                       <td
                         className={`py-3 px-2 text-center tabular-nums ${
-                          oPoints === '—' ? 'text-[#6B7585]' : 'text-[#4FA88A]'
+                          oPoints === '—' ? 'text-muted' : 'text-[#4FA88A]'
                         }`}
                         title={oPoints === '—' ? 'Factor unavailable for candidate' : `Structural overlap: ${oPoints}`}
                       >
@@ -203,7 +203,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                       {/* Factor A */}
                       <td
                         className={`py-3 px-2 text-center tabular-nums ${
-                          aPoints === '—' ? 'text-[#6B7585]' : 'text-[#7FA3C4]'
+                          aPoints === '—' ? 'text-muted' : 'text-link'
                         }`}
                         title={aPoints === '—' ? 'Factor unavailable for candidate' : `Agreement points: ${aPoints}`}
                       >
@@ -213,7 +213,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                       {/* Factor C */}
                       <td
                         className={`py-3 px-2 text-center tabular-nums ${
-                          cPenalty === '—' ? 'text-[#6B7585]' : 'text-[#C86A6A]'
+                          cPenalty === '—' ? 'text-muted' : 'text-[#C86A6A]'
                         }`}
                         title={cPenalty === '—' ? 'Factor unavailable for candidate' : `Contradiction penalty: ${cPenalty}`}
                       >
@@ -235,31 +235,31 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                                       e.stopPropagation();
                                       onSelectEvidence?.(evId);
                                     }}
-                                    className="px-1 py-0.2 rounded bg-[#0C1014] border border-[#1F262E] text-[10px] text-[#4FA88A] hover:border-[#4FA88A]/60"
+                                    className="px-1 py-0.2 rounded bg-canvas border border-[#1F262E] text-[10px] text-[#4FA88A] hover:border-[#4FA88A]/60"
                                     title={`View evidence ${evId}`}
                                   >
                                     {evId}
                                   </button>
                                 ))}
                                 {h.supportingEvidenceIds.length > 2 && (
-                                  <span className="text-[10px] text-[#6B7585]">+{h.supportingEvidenceIds.length - 2}</span>
+                                  <span className="text-[10px] text-muted">+{h.supportingEvidenceIds.length - 2}</span>
                                 )}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-[#6B7585] italic text-[11px]">0</span>
+                          <span className="text-muted italic text-[11px]">{suppCount}</span>
                         )}
                       </td>
 
                       {/* Counter Evidence / Notes */}
-                      <td className="py-3 px-3 text-[11px] text-[#A7B0BC] font-sans">
+                      <td className="py-3 px-3 text-[11px] text-secondary font-sans">
                         {h.counterEvidence ? (
                           <span className="text-[#C86A6A] font-mono text-[11px] line-clamp-2">
                             {h.counterEvidence}
                           </span>
                         ) : (
-                          <span className="text-[#6B7585] italic text-[11px]">No counter evidence</span>
+                          <span className="text-muted italic text-[11px]">No counter evidence</span>
                         )}
                       </td>
 
@@ -271,7 +271,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                             e.stopPropagation();
                             onInspectHypothesis?.(h);
                           }}
-                          className="p-1 rounded text-[#7FA3C4] hover:text-[#E4E8EE] hover:bg-[#1A2129] transition-colors"
+                          className="p-1 rounded text-link hover:text-ink hover:bg-raised transition-colors"
                           title="Inspect candidate forensic details"
                           aria-label={`Inspect candidate hypothesis #${h.rank}`}
                         >
@@ -297,8 +297,8 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
               key={hypKey}
               className={`rounded-xl border transition-all ${
                 isTop
-                  ? 'border-[#2A323C] bg-[#141A20] shadow-md'
-                  : 'border-[#1F262E] bg-[#141A20]/80 hover:border-[#2A323C]'
+                  ? 'border-line bg-surface shadow-md'
+                  : 'border-[#1F262E] bg-surface/80 hover:border-line'
               }`}
             >
               {/* Accordion Trigger Button */}
@@ -314,27 +314,27 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                   <span
                     className={`w-7 h-7 rounded-lg font-mono font-bold text-xs flex items-center justify-center border tabular-nums ${
                       isTop
-                        ? 'bg-[#1A2129] text-[#7FA3C4] border-[#2A323C] shadow-xs'
-                        : 'bg-[#1A2129] text-[#A7B0BC] border-[#1F262E]'
+                        ? 'bg-raised text-link border-line shadow-xs'
+                        : 'bg-raised text-secondary border-[#1F262E]'
                     }`}
                   >
                     #{h.rank}
                   </span>
 
                   <div>
-                    <h3 className="text-sm font-semibold text-[#E4E8EE] flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
                       {h.summary}
                     </h3>
                     <div className="flex flex-wrap items-center gap-2 mt-1">
                       {h.commitSha && (
-                        <span className="text-xs font-mono text-[#A7B0BC] flex items-center gap-1 bg-[#0C1014] px-2 py-0.5 rounded border border-[#1F262E]">
-                          <GitCommit className="w-3 h-3 text-[#7FA3C4]" />
+                        <span className="text-xs font-mono text-secondary flex items-center gap-1 bg-canvas px-2 py-0.5 rounded border border-[#1F262E]">
+                          <GitCommit className="w-3 h-3 text-link" />
                           {h.commitSha.substring(0, 7)}
                         </span>
                       )}
                       {h.matchedRules && h.matchedRules.length > 0 && (
-                        <span className="text-xs font-mono text-[#6B7585] flex items-center gap-1">
-                          <FileSearch className="w-3 h-3 text-[#6B7585]" />
+                        <span className="text-xs font-mono text-muted flex items-center gap-1">
+                          <FileSearch className="w-3 h-3 text-muted" />
                           Rules: {h.matchedRules.join(', ')}
                         </span>
                       )}
@@ -346,26 +346,26 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                   {/* Confidence Pill */}
                   <div className="text-right">
                     <div className="flex items-center gap-1.5 justify-end">
-                      <span className="text-[11px] font-mono text-[#6B7585]">Heuristic confidence score:</span>
+                      <span className="text-[11px] font-mono text-muted">Heuristic confidence score:</span>
                       <span
                         className={`font-mono text-sm font-bold tabular-nums ${
                           h.confidenceScore >= 0.7
                             ? 'text-[#4FA88A]'
                             : h.confidenceScore >= 0.4
-                            ? 'text-[#7FA3C4]'
-                            : 'text-[#6B7585]'
+                            ? 'text-link'
+                            : 'text-muted'
                         }`}
                       >
                         {h.confidenceScore == null ? 'Unscored' : formatConfidence(h.confidenceScore)}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono text-[#6B7585] block">
+                    <span className="text-[10px] font-mono text-muted block">
                       {isTop ? 'Leading candidate' : 'Alternative candidate'}
                     </span>
                   </div>
 
                   <span
-                    className="text-[#6B7585] hover:text-[#E4E8EE] transition-colors p-1 flex items-center"
+                    className="text-muted hover:text-ink transition-colors p-1 flex items-center"
                     aria-hidden="true"
                   >
                     {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -383,7 +383,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                 >
                   {/* Why this hypothesis is ranked here */}
                   {isTop && (
-                    <div className="p-2.5 rounded-lg bg-[#4FA88A]/10 border border-[#4FA88A]/30 text-xs text-[#B0B8C4] flex items-center justify-between">
+                    <div className="p-2.5 rounded-lg bg-[#4FA88A]/10 border border-[#4FA88A]/30 text-xs text-secondary flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-[10px] font-bold text-[#4FA88A] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#4FA88A]/20">
                           Rank #1 Grounding
@@ -397,14 +397,14 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
 
                   <div className="flex items-center justify-between pt-1">
                     {h.description && (
-                      <p className="text-[#B0B8C4] font-sans leading-relaxed">
+                      <p className="text-secondary font-sans leading-relaxed">
                         {h.description}
                       </p>
                     )}
                     <button
                       type="button"
                       onClick={() => onInspectHypothesis?.(h)}
-                      className="ml-auto px-2.5 py-1 rounded bg-[#0C1014] border border-[#2A323C] text-[11px] font-mono text-[#7FA3C4] hover:text-[#E4E8EE] hover:border-[#7FA3C4] transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                      className="ml-auto px-2.5 py-1 rounded bg-canvas border border-line text-[11px] font-mono text-link hover:text-ink hover:border-[#7FA3C4] transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <ExternalLink className="w-3 h-3" />
                       <span>Inspect Candidate</span>
@@ -413,7 +413,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                     {/* Supporting Evidence */}
-                    <div className="p-3 rounded-lg bg-[#0C1014] border border-[#1F262E] space-y-2">
+                    <div className="p-3 rounded-lg bg-canvas border border-[#1F262E] space-y-2">
                       <span className="text-[#4FA88A] font-mono text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         Supporting Evidence ({h.supportingEvidenceIds?.length || 0})
@@ -428,7 +428,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                                 e.stopPropagation();
                                 onSelectEvidence?.(id);
                               }}
-                              className="px-2 py-0.5 rounded bg-[#1A2129] border border-[#2A323C] font-mono text-[#4FA88A] text-[11px] hover:text-[#E4E8EE] hover:border-[#4FA88A]/60 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4FA88A] transition-colors cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-raised border border-line font-mono text-[#4FA88A] text-[11px] hover:text-ink hover:border-[#4FA88A]/60 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4FA88A] transition-colors cursor-pointer"
                               title={`Inspect evidence item ${id}`}
                               aria-label={`Inspect evidence item ${id}`}
                             >
@@ -437,12 +437,12 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <p className="text-[#6B7585] italic text-[11px]">No specific evidence IDs linked</p>
+                        <p className="text-muted italic text-[11px]">No specific evidence IDs linked</p>
                       )}
                     </div>
 
                     {/* Counter Evidence */}
-                    <div className="p-3 rounded-lg bg-[#0C1014] border border-[#1F262E] space-y-2">
+                    <div className="p-3 rounded-lg bg-canvas border border-[#1F262E] space-y-2">
                       <span className="text-[#C86A6A] font-mono text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5">
                         <ShieldAlert className="w-3.5 h-3.5" />
                         Counter Evidence
@@ -452,7 +452,7 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                           {h.counterEvidence}
                         </p>
                       ) : (
-                        <p className="text-[#6B7585] italic text-[11px]">No contradictory evidence observed</p>
+                        <p className="text-muted italic text-[11px]">No contradictory evidence observed</p>
                       )}
                     </div>
                   </div>

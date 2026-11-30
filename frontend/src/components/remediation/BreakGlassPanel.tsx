@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Shield,
   Lock,
@@ -52,28 +52,32 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
   // Authoritative outcome banner from latest finalization
   const [lastOutcome, setLastOutcome] = useState<BreakGlassFinalizationResponse | null>(null);
 
+  const readGeneration = useRef(0);
   const fetchRequests = useCallback(async () => {
+    const generation = ++readGeneration.current;
     if (!operation.id) return;
     setIsLoading(true);
     setError(null);
 
     try {
       const data = await breakGlassApi.getRequests(operation.id);
-      setRequests(data);
+      if (generation === readGeneration.current) setRequests(data);
     } catch (err: unknown) {
+      if (generation !== readGeneration.current) return;
       if (err instanceof Error) {
         setError(err.message);
       } else {
         setError('Failed to load break-glass requests');
       }
     } finally {
-      setIsLoading(false);
+      if (generation === readGeneration.current) setIsLoading(false);
     }
   }, [operation.id]);
 
   useEffect(() => {
-    fetchRequests();
-  }, [fetchRequests, isAuthenticated]);
+    void fetchRequests();
+    return () => { readGeneration.current++; };
+  }, [fetchRequests, isAuthenticated, user?.subject, user?.issuer]);
 
   const pendingRequest = requests.find((r) => r.status === 'PENDING_SECOND_APPROVAL');
 
@@ -107,8 +111,8 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Shield className="w-4 h-4 text-[#C9A24A]" />
-          <span className="font-semibold text-[#E4E8EE]">Dual-Custody Break-Glass Recovery</span>
-          <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-[#141A20] border border-[#2A323C] text-[#A7B0BC]">
+          <span className="font-semibold text-ink">Dual-Custody Break-Glass Recovery</span>
+          <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-surface border border-line text-secondary">
             {requests.length} {requests.length === 1 ? 'request' : 'requests'}
           </span>
         </div>
@@ -128,7 +132,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
           <button
             onClick={fetchRequests}
             title="Refresh break-glass requests"
-            className="p-1 rounded text-[#6B7585] hover:text-[#E4E8EE] hover:bg-[#141A20] transition-colors"
+            className="p-1 rounded text-muted hover:text-ink hover:bg-surface transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
@@ -137,17 +141,17 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
 
       {/* Non-Admin Informational Notice */}
       {!isAdmin && isAuthenticated && (
-        <div className="p-2.5 rounded bg-[#141A20] border border-[#1F262E] text-[11px] text-[#A7B0BC] flex items-center justify-between">
+        <div className="p-2.5 rounded bg-surface border border-[#1F262E] text-[11px] text-secondary flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 text-[#6B7585]" />
+            <Lock className="w-3.5 h-3.5 text-muted" />
             <span>
-              Signed in as <strong className="text-[#E4E8EE]">{user?.subject}</strong> (read-only
+              Signed in as <strong className="text-ink">{user?.subject}</strong> (read-only
               mode: ROLE_ADMIN required for break-glass mutations).
             </span>
           </div>
           <button
             onClick={openPersonaModal}
-            className="text-[#7FA3C4] hover:underline font-medium"
+            className="text-link hover:underline font-medium"
           >
             Switch to Admin Persona
           </button>
@@ -167,7 +171,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
 
       {/* Loading state */}
       {isLoading && (
-        <div className="py-4 flex items-center justify-center gap-2 text-[#A7B0BC] font-mono text-[11px]">
+        <div className="py-4 flex items-center justify-center gap-2 text-secondary font-mono text-[11px]">
           <LoadingSpinner size="sm" />
           <span>Synchronizing dual-custody break-glass journal...</span>
         </div>
@@ -183,7 +187,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
           </div>
           <button
             onClick={fetchRequests}
-            className="text-[11px] underline text-[#C86A6A] hover:text-[#E4E8EE]"
+            className="text-[11px] underline text-[#C86A6A] hover:text-ink"
           >
             Retry
           </button>
@@ -192,7 +196,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
 
       {/* Active Pending Request Card */}
       {pendingRequest && (
-        <div className="p-4 rounded-lg bg-[#141A20] border border-[#C9A24A]/40 space-y-3 shadow-md">
+        <div className="p-4 rounded-lg bg-surface border border-[#C9A24A]/40 space-y-3 shadow-md">
           {/* Top Bar of Pending Request */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#1F262E]">
             <div className="flex items-center gap-2">
@@ -202,10 +206,10 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
               <BreakGlassStatusBadge status={pendingRequest.status} />
             </div>
 
-            <div className="flex items-center gap-2 text-[11px] font-mono text-[#A7B0BC]">
+            <div className="flex items-center gap-2 text-[11px] font-mono text-secondary">
               <span>Expires:</span>
               <span
-                className={isPastExpiryTime ? 'text-[#C86A6A] font-semibold' : 'text-[#E4E8EE]'}
+                className={isPastExpiryTime ? 'text-[#C86A6A] font-semibold' : 'text-ink'}
                 title={pendingRequest.expiresAt}
               >
                 {formatDate(pendingRequest.expiresAt)}
@@ -235,37 +239,37 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
           {/* Pending Details Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px] font-mono">
             <div className="p-2 rounded bg-[#0A0D11] border border-[#1F262E]">
-              <span className="text-[10px] uppercase tracking-wider text-[#6B7585] block mb-0.5">
+              <span className="text-[10px] uppercase tracking-wider text-muted block mb-0.5">
                 Request UUID
               </span>
-              <span className="text-[#E4E8EE] truncate block" title={pendingRequest.id}>
+              <span className="text-ink truncate block" title={pendingRequest.id}>
                 {pendingRequest.id.substring(0, 10)}...
               </span>
             </div>
 
             <div className="p-2 rounded bg-[#0A0D11] border border-[#1F262E]">
-              <span className="text-[10px] uppercase tracking-wider text-[#6B7585] block mb-0.5">
+              <span className="text-[10px] uppercase tracking-wider text-muted block mb-0.5">
                 Target Reference
               </span>
-              <span className="text-[#7FA3C4] font-semibold truncate block" title={pendingRequest.targetRef}>
+              <span className="text-link font-semibold truncate block" title={pendingRequest.targetRef}>
                 {pendingRequest.targetRef}
               </span>
             </div>
 
             <div className="p-2 rounded bg-[#0A0D11] border border-[#1F262E]">
-              <span className="text-[10px] uppercase tracking-wider text-[#6B7585] block mb-0.5">
+              <span className="text-[10px] uppercase tracking-wider text-muted block mb-0.5">
                 Proposer Identity
               </span>
-              <span className="text-[#E4E8EE] truncate block" title={`${pendingRequest.initiatorIssuer}:${pendingRequest.initiatorSubject}`}>
+              <span className="text-ink truncate block" title={`${pendingRequest.initiatorIssuer}:${pendingRequest.initiatorSubject}`}>
                 {pendingRequest.initiatorSubject}
               </span>
             </div>
 
             <div className="p-2 rounded bg-[#0A0D11] border border-[#1F262E]">
-              <span className="text-[10px] uppercase tracking-wider text-[#6B7585] block mb-0.5">
+              <span className="text-[10px] uppercase tracking-wider text-muted block mb-0.5">
                 Requested Decision
               </span>
-              <span className="text-[#7FA3C4] font-bold">
+              <span className="text-link font-bold">
                 {pendingRequest.requestedDecision}
               </span>
             </div>
@@ -273,17 +277,17 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
 
           {/* Rationale Display */}
           <div className="p-2.5 rounded bg-[#0A0D11] border border-[#1F262E] space-y-1">
-            <span className="text-[10px] uppercase tracking-wider text-[#6B7585] font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-muted font-semibold block">
               Proposal Forensic Rationale
             </span>
-            <p className="text-xs text-[#E4E8EE] leading-relaxed break-words">
+            <p className="text-xs text-ink leading-relaxed break-words">
               {pendingRequest.rationale}
             </p>
           </div>
 
           {/* Pending Request Action Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1F262E]">
-            <div className="text-[11px] text-[#A7B0BC]">
+            <div className="text-[11px] text-secondary">
               {user?.subject === pendingRequest.initiatorSubject ? (
                 <span className="text-[#C9A24A]">
                   You proposed this review. Anti-self-approval requires a peer administrator to finalize.
@@ -305,7 +309,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
                       type: 'CANCEL',
                     })
                   }
-                  className="px-3 py-1.5 rounded text-xs font-medium border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors"
+                  className="px-3 py-1.5 rounded text-xs font-medium border border-line bg-surface hover:bg-raised text-secondary hover:text-ink transition-colors"
                 >
                   Cancel Proposal
                 </button>
@@ -357,7 +361,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
       {/* Historical Requests Section */}
       {requests.length > 0 && (
         <div className="space-y-2 pt-1">
-          <span className="text-[10px] uppercase tracking-wider text-[#6B7585] font-semibold block">
+          <span className="text-[10px] uppercase tracking-wider text-muted font-semibold block">
             Break-Glass Audit History ({requests.length})
           </span>
 
@@ -369,7 +373,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
               return (
                 <div
                   key={req.id}
-                  className="rounded border border-[#1F262E] bg-[#0A0D11] hover:border-[#2A323C] transition-all overflow-hidden"
+                  className="rounded border border-[#1F262E] bg-[#0A0D11] hover:border-line transition-all overflow-hidden"
                 >
                   {/* Row Summary Header */}
                   <div
@@ -378,21 +382,21 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
                   >
                     <div className="flex items-center gap-2.5">
                       {isExpanded ? (
-                        <ChevronDown className="w-3.5 h-3.5 text-[#6B7585]" />
+                        <ChevronDown className="w-3.5 h-3.5 text-muted" />
                       ) : (
-                        <ChevronRight className="w-3.5 h-3.5 text-[#6B7585]" />
+                        <ChevronRight className="w-3.5 h-3.5 text-muted" />
                       )}
                       <BreakGlassStatusBadge status={req.status} />
-                      <span className="font-mono text-[11px] text-[#A7B0BC]">
+                      <span className="font-mono text-[11px] text-secondary">
                         {shortId}...
                       </span>
-                      <span className="text-[#6B7585]">•</span>
-                      <span className="font-mono text-[11px] text-[#7FA3C4]">
+                      <span className="text-muted">•</span>
+                      <span className="font-mono text-[11px] text-link">
                         {req.targetRef}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 text-[11px] font-mono text-[#6B7585]">
+                    <div className="flex items-center gap-3 text-[11px] font-mono text-muted">
                       <span>Initiator: {req.initiatorSubject}</span>
                       <span>•</span>
                       <span>{formatDate(req.createdAt)}</span>
@@ -405,63 +409,63 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
                       {/* Metadata Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px] font-mono">
                         <div>
-                          <span className="text-[#6B7585]">Full Request UUID:</span>
-                          <p className="text-[#E4E8EE] break-all">{req.id}</p>
+                          <span className="text-muted">Full Request UUID:</span>
+                          <p className="text-ink break-all">{req.id}</p>
                         </div>
                         <div>
-                          <span className="text-[#6B7585]">Target Ref:</span>
-                          <p className="text-[#7FA3C4]">{req.targetRef}</p>
+                          <span className="text-muted">Target Ref:</span>
+                          <p className="text-link">{req.targetRef}</p>
                         </div>
                         <div>
-                          <span className="text-[#6B7585]">Operation Fencing Token:</span>
-                          <p className="text-[#E4E8EE]">{req.operationFencingToken ?? 'N/A'}</p>
+                          <span className="text-muted">Operation Fencing Token:</span>
+                          <p className="text-ink">{req.operationFencingToken ?? 'N/A'}</p>
                         </div>
                         <div>
-                          <span className="text-[#6B7585]">Expected Old Commit SHA:</span>
-                          <p className="text-[#A7B0BC] truncate" title={req.expectedOldSha}>
+                          <span className="text-muted">Expected Old Commit SHA:</span>
+                          <p className="text-secondary truncate" title={req.expectedOldSha}>
                             {req.expectedOldSha || 'None'}
                           </p>
                         </div>
                         <div>
-                          <span className="text-[#6B7585]">Proposed New Commit SHA:</span>
-                          <p className="text-[#A7B0BC] truncate" title={req.proposedNewSha}>
+                          <span className="text-muted">Proposed New Commit SHA:</span>
+                          <p className="text-secondary truncate" title={req.proposedNewSha}>
                             {req.proposedNewSha || 'None'}
                           </p>
                         </div>
                         <div>
-                          <span className="text-[#6B7585]">Snapshot Git SHA:</span>
-                          <p className="text-[#A7B0BC] truncate" title={req.snapshotGitSha}>
+                          <span className="text-muted">Snapshot Git SHA:</span>
+                          <p className="text-secondary truncate" title={req.snapshotGitSha}>
                             {req.snapshotGitSha || 'None'}
                           </p>
                         </div>
                       </div>
 
                       {/* Rationale */}
-                      <div className="p-2.5 rounded bg-[#141A20] border border-[#1F262E] space-y-1">
-                        <span className="text-[10px] uppercase tracking-wider text-[#6B7585] font-semibold block">
+                      <div className="p-2.5 rounded bg-surface border border-[#1F262E] space-y-1">
+                        <span className="text-[10px] uppercase tracking-wider text-muted font-semibold block">
                           Proposal Rationale
                         </span>
-                        <p className="text-xs text-[#E4E8EE] break-words">{req.rationale}</p>
+                        <p className="text-xs text-ink break-words">{req.rationale}</p>
                       </div>
 
                       {/* Evidence Triad if present */}
                       {(req.evidenceDigest || req.evidenceBundleRef || req.evidenceBundleVersion) && (
-                        <div className="p-2.5 rounded bg-[#141A20] border border-[#1F262E] space-y-1.5 font-mono text-[11px]">
-                          <span className="text-[10px] uppercase tracking-wider text-[#7FA3C4] font-semibold block">
+                        <div className="p-2.5 rounded bg-surface border border-[#1F262E] space-y-1.5 font-mono text-[11px]">
+                          <span className="text-[10px] uppercase tracking-wider text-link font-semibold block">
                             Cryptographic Evidence Triad
                           </span>
                           <div className="grid grid-cols-1 gap-1">
                             <div>
-                              <span className="text-[#6B7585]">Digest:</span>{' '}
+                              <span className="text-muted">Digest:</span>{' '}
                               <span className="text-[#4FA88A] break-all">{req.evidenceDigest}</span>
                             </div>
                             <div>
-                              <span className="text-[#6B7585]">Bundle Ref:</span>{' '}
-                              <span className="text-[#E4E8EE]">{req.evidenceBundleRef}</span>
+                              <span className="text-muted">Bundle Ref:</span>{' '}
+                              <span className="text-ink">{req.evidenceBundleRef}</span>
                             </div>
                             <div>
-                              <span className="text-[#6B7585]">Bundle Version:</span>{' '}
-                              <span className="text-[#E4E8EE]">{req.evidenceBundleVersion}</span>
+                              <span className="text-muted">Bundle Version:</span>{' '}
+                              <span className="text-ink">{req.evidenceBundleVersion}</span>
                             </div>
                           </div>
                         </div>
@@ -470,15 +474,15 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
                       {/* Resolution Details (Approver, Notes, Rejection, Cancellation) */}
                       {req.approverSubject && (
                         <div className="p-2.5 rounded bg-[#3A6C96]/10 border border-[#3A6C96]/30 space-y-1 text-xs">
-                          <span className="text-[10px] uppercase tracking-wider text-[#7FA3C4] font-semibold block">
+                          <span className="text-[10px] uppercase tracking-wider text-link font-semibold block">
                             Resolved by Administrator
                           </span>
-                          <div className="font-mono text-[11px] text-[#E4E8EE]">
+                          <div className="font-mono text-[11px] text-ink">
                             Approver: {req.approverIssuer}:{req.approverSubject} | Resolved At:{' '}
                             {req.resolvedAt ? formatDate(req.resolvedAt) : 'N/A'}
                           </div>
                           {req.executionNotes && (
-                            <p className="text-xs text-[#A7B0BC] mt-1 italic break-words">
+                            <p className="text-xs text-secondary mt-1 italic break-words">
                               Notes: &ldquo;{req.executionNotes}&rdquo;
                             </p>
                           )}
@@ -490,16 +494,16 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
                           <span className="text-[10px] uppercase tracking-wider text-[#C86A6A] font-semibold block">
                             Rejection Reason
                           </span>
-                          <p className="text-xs text-[#E4E8EE] break-words">{req.rejectionReason}</p>
+                          <p className="text-xs text-ink break-words">{req.rejectionReason}</p>
                         </div>
                       )}
 
                       {req.cancellationReason && (
-                        <div className="p-2.5 rounded bg-[#2A323C]/40 border border-[#2A323C] space-y-1 text-xs">
-                          <span className="text-[10px] uppercase tracking-wider text-[#A7B0BC] font-semibold block">
+                        <div className="p-2.5 rounded bg-[#2A323C]/40 border border-line space-y-1 text-xs">
+                          <span className="text-[10px] uppercase tracking-wider text-secondary font-semibold block">
                             Cancellation by Initiator ({req.cancelledBySubject})
                           </span>
-                          <p className="text-xs text-[#E4E8EE] break-words">{req.cancellationReason}</p>
+                          <p className="text-xs text-ink break-words">{req.cancellationReason}</p>
                         </div>
                       )}
                     </div>
@@ -514,11 +518,11 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
       {/* Empty State when no requests exist */}
       {requests.length === 0 && !isLoading && !error && (
         <div className="p-4 rounded bg-[#0A0D11] border border-[#1F262E] text-center space-y-1.5">
-          <p className="text-[11px] text-[#6B7585]">
+          <p className="text-[11px] text-muted">
             No break-glass recovery requests recorded for this operation.
           </p>
           {operation.status === 'RECOVERY_REQUIRED' && isAdmin && (
-            <p className="text-[11px] text-[#7FA3C4]">
+            <p className="text-[11px] text-link">
               Operation is in <span className="font-mono">RECOVERY_REQUIRED</span>. You can propose a
               dual-custody review to record KEEP_FROZEN.
             </p>

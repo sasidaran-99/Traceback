@@ -31,7 +31,7 @@ export function TraceDiagram() {
   },[visible,playing]);
   const select = (value:number) => {setPlaying(false);setStep((value+stages.length)%stages.length);};
   const stage=stages[step];
-  return <figure className="trace-figure" ref={ref} aria-label="Illustrative investigation sequence">
+  return <figure className="trace-figure" data-running={visible && playing} ref={ref} aria-label="Illustrative investigation sequence">
     <figcaption><span><GitBranch size={16}/> Investigation trace</span><small>Illustrative sequence</small></figcaption>
     <svg className="trace-plot" viewBox="0 0 575 204" role="img" aria-label={'Example repository branches, telemetry and candidate relationships. '+stage.title}>
       <defs><pattern id={grid} width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#47524d"/></pattern></defs>
@@ -41,6 +41,7 @@ export function TraceDiagram() {
       <path stroke="#d7ac79" d="M0 149H225Q242 149 257 135L283 110Q290 102 304 102H322"/>
       <path stroke="#c4ee83" d="M322 102H348Q360 102 370 89L381 76Q388 68 404 68H415Q428 68 437 80L446 92Q454 102 472 102H532"/>
       <path stroke="#607876" strokeDasharray="4 5" d="M322 102H348Q361 102 372 116L394 143H451"/></g>
+      <path className="directional-trace" fill="none" stroke="#ddffc0" strokeWidth="2.5" strokeDasharray="9 560" d="M0 70H172Q184 70 198 85L240 127Q259 149 278 149H290Q305 149 314 134L334 102H532"/>
       {stages.map(({point,label},i)=><g key={label}><circle cx={point[0]} cy={point[1]} r={i===step?7:4} fill={i===step?'#dcffab':'#17231e'} stroke="#b6cead" strokeWidth="2"/>{i===step&&<circle cx={point[0]} cy={point[1]} r="13" fill="none" stroke="#c4ee83"/>}</g>)}
       <g fill="#b1c1b5" fontSize="10" fontFamily="monospace"><text x="47" y="54">git / main</text><text x="155" y="173">runtime.log</text><text x="361" y="52">candidate A</text><text x="389" y="162">candidate B</text><text x="485" y="85">report</text></g>
     </svg>

@@ -7,7 +7,7 @@
 export const DEFAULT_API_BASE_URL = 'http://localhost:8080';
 export const AUTH_TOKEN_STORAGE_KEY = 'traceback_auth_token';
 
-const BASE_URL = (
+export const BASE_URL = (
   import.meta.env.VITE_API_BASE_URL !== undefined
     ? import.meta.env.VITE_API_BASE_URL
     : DEFAULT_API_BASE_URL

@@ -75,7 +75,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
     const norm = st.toUpperCase();
     if (norm === 'CONFIRMED') return <CheckCircle2 className="w-4 h-4 text-[#4FA88A]" />;
     if (norm === 'PROBABLE') return <AlertTriangle className="w-4 h-4 text-[#C9A24A]" />;
-    return <HelpCircle className="w-4 h-4 text-[#6B7585]" />;
+    return <HelpCircle className="w-4 h-4 text-muted" />;
   };
 
   // If no object is selected, render the Default Grounding Verdict & Evidence Accounting Profile
@@ -83,49 +83,49 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
     return (
       <div className="space-y-4 font-sans select-none">
         {/* Grounding Verdict Card */}
-        <div className="p-4 rounded-lg border border-[#2A323C] bg-[#141A20] space-y-3.5 shadow-xs">
+        <div className="p-4 rounded-lg border border-line bg-surface space-y-3.5 shadow-xs">
           <div className="flex items-center justify-between pb-2.5 border-b border-[#1F262E]">
             <div className="flex items-center gap-2">
               {getVerdictIcon(verdict)}
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#E4E8EE]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                 Grounding Verdict: {verdict}
               </span>
             </div>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1A2129] text-[#6B7585] border border-[#1F262E]">
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-raised text-muted border border-[#1F262E]">
               OVERVIEW
             </span>
           </div>
 
-          <p className="text-xs text-[#A7B0BC] font-sans leading-relaxed">
+          <p className="text-xs text-secondary font-sans leading-relaxed">
             {verdict === 'CONFIRMED'
-              ? 'Strong deterministic evidence links the suspect change or anomaly directly to the observed incident with zero unrefuted counter-evidence.'
+              ? 'The recorded verdict is confirmed. Inspect the supporting and contradicting references below.'
               : verdict === 'PROBABLE'
-              ? 'Plausible contributing change identified with strong structural overlap. The evidence supports investigating this change, but does not independently establish deployment or causation.'
-              : 'Available telemetry is insufficient or inconclusive to establish causal proof. Honest abstention enforced.'}
+              ? 'The report identifies a probable contributor. Review the verification plan and open questions.'
+              : verdict === 'INSUFFICIENT_EVIDENCE' ? 'The available evidence did not establish a cause.' : 'Review the case record for the current investigation state.'}
           </p>
 
           <div className="pt-2 border-t border-[#1F262E] space-y-2 text-xs font-mono">
             {scoreValue !== undefined ? (
-              <div className="flex items-center justify-between p-2 rounded bg-[#0C1014] border border-[#1F262E]">
+              <div className="flex items-center justify-between p-2 rounded bg-canvas border border-[#1F262E]">
                 <div className="flex flex-col">
-                  <span className="text-xs text-[#7FA3C4] font-semibold">Heuristic Candidate Score</span>
-                  <span className="text-[10px] text-[#6B7585]">Formula: S = T + O + A - C (Prioritization only)</span>
+                  <span className="text-xs text-link font-semibold">Heuristic Candidate Score</span>
+                  <span className="text-[10px] text-muted">Formula: S = T + O + A - C (Prioritization only)</span>
                 </div>
                 <span
-                  className="text-xs text-[#7FA3C4] font-bold tabular-nums"
+                  className="text-xs text-link font-bold tabular-nums"
                   title="Deterministic ranking score based on heuristic formula (S = T + O + A - C, not a statistical probability)"
                 >
                   {(scoreValue * 100).toFixed(0)}% ({scoreValue.toFixed(2)})
                 </span>
               </div>
             ) : (
-              <div className="flex items-center justify-between p-2 rounded bg-[#0C1014] border border-[#1F262E]">
+              <div className="flex items-center justify-between p-2 rounded bg-canvas border border-[#1F262E]">
                 <div className="flex flex-col">
-                  <span className="text-xs text-[#A7B0BC] font-semibold">Heuristic Candidate Score</span>
-                  <span className="text-[10px] text-[#6B7585]">Formula: S = T + O + A - C (Prioritization only)</span>
+                  <span className="text-xs text-secondary font-semibold">Heuristic Candidate Score</span>
+                  <span className="text-[10px] text-muted">Formula: S = T + O + A - C (Prioritization only)</span>
                 </div>
                 <span
-                  className="text-xs text-[#6B7585] italic font-mono"
+                  className="text-xs text-muted italic font-mono"
                   title={verdict === 'INSUFFICIENT_EVIDENCE' ? 'Telemetry is insufficient to score candidate correlation' : 'No deterministic candidate score recorded'}
                 >
                   {verdict === 'INSUFFICIENT_EVIDENCE' ? 'Telemetry Insufficient' : 'Unscored'}
@@ -133,52 +133,40 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
               </div>
             )}
 
-            <div className="flex items-center justify-between text-[11px] pt-1">
-              <span className="text-[#6B7585]">Telemetry Basis:</span>
-              <span className="text-[#A7B0BC]">Git &amp; Working Tree</span>
-            </div>
+
           </div>
         </div>
 
         {/* Evidence Registry Profile */}
-        <div className="p-4 rounded-lg border border-[#2A323C] bg-[#141A20] space-y-3 font-mono text-xs shadow-xs">
-          <span className="text-[11px] uppercase tracking-wider text-[#6B7585] font-semibold block">
+        <div className="p-4 rounded-lg border border-line bg-surface space-y-3 font-mono text-xs shadow-xs">
+          <span className="text-[11px] uppercase tracking-wider text-muted font-semibold block">
             Evidence Accounting
           </span>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between p-2 rounded bg-[#0C1014] border border-[#1F262E]">
+            <div className="flex items-center justify-between p-2 rounded bg-canvas border border-[#1F262E]">
               <span className="text-[#4FA88A] flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Supporting Evidence:
               </span>
-              <strong className="text-[#E4E8EE] tabular-nums">{supportingCount == null ? 'Unavailable' : supportingCount + ' items'}</strong>
+              <strong className="text-ink tabular-nums">{supportingCount == null ? 'Unavailable' : supportingCount + ' items'}</strong>
             </div>
 
-            <div className="flex items-center justify-between p-2 rounded bg-[#0C1014] border border-[#1F262E]">
-              <span className="text-[#6B7585] flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-[#6B7585]" />
+            <div className="flex items-center justify-between p-2 rounded bg-canvas border border-[#1F262E]">
+              <span className="text-muted flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-muted" />
                 Contradictory Evidence:
               </span>
-              <strong className="text-[#A7B0BC] tabular-nums">{contradictoryCount == null ? 'Unavailable' : contradictoryCount + ' items'}</strong>
+              <strong className="text-secondary tabular-nums">{contradictoryCount == null ? 'Unavailable' : contradictoryCount + ' items'}</strong>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#1F262E] text-[11px] text-[#6B7585] space-y-1">
-            <div className="flex items-center justify-between">
-              <span>Registry Audit:</span>
-              <span className="text-[#4FA88A]">SHA-256 Verified</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>Integrity Store:</span>
-              <span className="text-[#A7B0BC]">PostgreSQL</span>
-            </div>
-          </div>
+          <p className="text-xs text-text-muted">Inspect each evidence record for its recorded SHA-256 checksum.</p>
         </div>
 
         {/* Contextual Guidance Pill */}
-        <div className="p-3 rounded-lg border border-[#1F262E] bg-[#0C1014] text-[11px] font-mono text-[#6B7585] flex items-start gap-2">
-          <Info className="w-3.5 h-3.5 text-[#7FA3C4] shrink-0 mt-0.5" />
+        <div className="p-3 rounded-lg border border-[#1F262E] bg-canvas text-[11px] font-mono text-muted flex items-start gap-2">
+          <Info className="w-3.5 h-3.5 text-link shrink-0 mt-0.5" />
           <p className="leading-relaxed">
             Click any hypothesis, claim, evidence card, or timeline event to inspect its forensic provenance in this panel.
           </p>
@@ -193,11 +181,11 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
   return (
     <div className="space-y-3 font-sans select-none">
       {/* Inspector Header with Dismiss Action */}
-      <div className="p-3.5 rounded-lg border border-[#2A323C] bg-[#141A20] space-y-3 shadow-xs">
+      <div className="p-3.5 rounded-lg border border-line bg-surface space-y-3 shadow-xs">
         <div className="flex items-center justify-between pb-2 border-b border-[#1F262E]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#7FA3C4]" />
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#E4E8EE]">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
               {type === 'evidence' && 'Evidence Inspector'}
               {type === 'claim' && 'Claim Inspector'}
               {type === 'hypothesis' && 'Hypothesis Inspector'}
@@ -207,7 +195,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
           <button
             type="button"
             onClick={onClearSelection}
-            className="inline-flex items-center gap-1 text-[11px] font-mono text-[#6B7585] hover:text-[#E4E8EE] p-1 rounded hover:bg-[#1A2129] transition-colors"
+            className="inline-flex items-center gap-1 text-[11px] font-mono text-muted hover:text-ink p-1 rounded hover:bg-raised transition-colors"
             title="Close inspector and restore overview"
             aria-label="Close inspector and restore overview"
           >
@@ -223,12 +211,12 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
             <div className="space-y-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 font-mono">
-                  <span className="text-[#6B7585]">ID:</span>
-                  <span className="text-[#E4E8EE] font-bold">{ev.evidenceId}</span>
+                  <span className="text-muted">ID:</span>
+                  <span className="text-ink font-bold">{ev.evidenceId}</span>
                   <button
                     type="button"
                     onClick={() => handleCopy(ev.evidenceId, 'id')}
-                    className="text-[#6B7585] hover:text-[#E4E8EE] p-0.5 rounded transition-colors"
+                    className="text-muted hover:text-ink p-0.5 rounded transition-colors"
                     title="Copy Evidence ID"
                   >
                     {copiedText === 'id' ? <Check className="w-3 h-3 text-[#4FA88A]" /> : <Copy className="w-3 h-3" />}
@@ -239,28 +227,28 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                 </Badge>
               </div>
 
-              <div className="p-2.5 rounded bg-[#0C1014] border border-[#1F262E] font-sans text-xs text-[#E4E8EE] leading-relaxed">
+              <div className="p-2.5 rounded bg-canvas border border-[#1F262E] font-sans text-xs text-ink leading-relaxed">
                 {ev.summary}
               </div>
 
               <div className="space-y-1.5 font-mono text-[11px] border-t border-[#1F262E] pt-2">
-                <div className="flex justify-between text-[#6B7585]">
+                <div className="flex justify-between text-muted">
                   <span>Source:</span>
-                  <span className="text-[#A7B0BC]">{ev.source}</span>
+                  <span className="text-secondary">{ev.source}</span>
                 </div>
                 {ev.timestamp && (
-                  <div className="flex justify-between text-[#6B7585]">
+                  <div className="flex justify-between text-muted">
                     <span>Timestamp:</span>
-                    <span className="text-[#A7B0BC]">{formatDate(ev.timestamp)}</span>
+                    <span className="text-secondary">{formatDate(ev.timestamp)}</span>
                   </div>
                 )}
                 {ev.integrityHash && (
                   <div className="space-y-0.5 pt-1">
-                    <span className="text-[#6B7585] flex items-center gap-1">
+                    <span className="text-muted flex items-center gap-1">
                       <Hash className="w-3 h-3" />
                       SHA-256 Checksum:
                     </span>
-                    <div className="p-1.5 rounded bg-[#0C1014] border border-[#1F262E] text-[10px] text-[#7FA3C4] break-all font-mono">
+                    <div className="p-1.5 rounded bg-canvas border border-[#1F262E] text-[10px] text-link break-all font-mono">
                       {ev.integrityHash}
                     </div>
                   </div>
@@ -270,18 +258,18 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
               {/* Payload Container if present */}
               {ev.originalReference && (
                 <div className="space-y-1 pt-1 border-t border-[#1F262E]">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#6B7585]">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-muted">
                     <span>Original Reference:</span>
                     <button
                       type="button"
                       onClick={() => handleCopy(ev.originalReference || '', 'payload')}
-                      className="text-[10px] text-[#7FA3C4] hover:underline"
+                      className="text-[10px] text-link hover:underline"
                     >
                       {copiedText === 'payload' ? 'Copied' : 'Copy'}
                     </button>
                   </div>
-                  <div className="max-h-48 overflow-y-auto rounded bg-[#0C1014] p-2 border border-[#1F262E]">
-                    <pre className="text-[11px] font-mono text-[#E4E8EE] whitespace-pre-wrap break-all leading-snug">
+                  <div className="max-h-48 overflow-y-auto rounded bg-canvas p-2 border border-[#1F262E]">
+                    <pre className="text-[11px] font-mono text-ink whitespace-pre-wrap break-all leading-snug">
                       {ev.originalReference}
                     </pre>
                   </div>
@@ -291,12 +279,12 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
               {/* Artifact Metadata if present */}
               {ev.metadata && Object.keys(ev.metadata).length > 0 && (
                 <div className="space-y-1.5 pt-1 border-t border-[#1F262E] text-[11px] font-mono">
-                  <span className="text-[#6B7585] font-semibold uppercase text-[10px] block">Metadata</span>
-                  <div className="p-2 rounded bg-[#0C1014] border border-[#1F262E] space-y-1">
+                  <span className="text-muted font-semibold uppercase text-[10px] block">Metadata</span>
+                  <div className="p-2 rounded bg-canvas border border-[#1F262E] space-y-1">
                     {Object.entries(ev.metadata).map(([k, v]) => (
                       <div key={k} className="flex justify-between gap-2">
-                        <span className="text-[#6B7585]">{k}:</span>
-                        <span className="text-[#A7B0BC] truncate">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
+                        <span className="text-muted">{k}:</span>
+                        <span className="text-secondary truncate">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
                       </div>
                     ))}
                   </div>
@@ -312,17 +300,17 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
           return (
             <div className="space-y-3 text-xs font-mono">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#6B7585] text-[11px] font-bold">{claim.claimId}</span>
+                <span className="text-muted text-[11px] font-bold">{claim.claimId}</span>
                 <StatusPill status={claim.status} size="sm" />
               </div>
 
-              <div className="p-2.5 rounded bg-[#0C1014] border border-[#1F262E] font-sans text-xs text-[#E4E8EE] leading-relaxed">
+              <div className="p-2.5 rounded bg-canvas border border-[#1F262E] font-sans text-xs text-ink leading-relaxed">
                 "{claim.statement}"
               </div>
 
               {claim.explanation && (
-                <div className="p-2 rounded bg-[#080B0E] border border-[#1F262E] text-[11px] text-[#A7B0BC] leading-relaxed">
-                  <span className="text-[#6B7585] font-bold block mb-1">Validation Rationale:</span>
+                <div className="p-2 rounded bg-[#080B0E] border border-[#1F262E] text-[11px] text-secondary leading-relaxed">
+                  <span className="text-muted font-bold block mb-1">Validation Rationale:</span>
                   {claim.explanation}
                 </div>
               )}
@@ -340,7 +328,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                         key={evId}
                         type="button"
                         onClick={() => onSelectEvidence?.(evId)}
-                        className="px-2 py-0.5 rounded bg-[#1A2129] border border-[#2A323C] text-[11px] text-[#4FA88A] hover:text-[#E4E8EE] hover:border-[#4FA88A]/60 transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-raised border border-line text-[11px] text-[#4FA88A] hover:text-ink hover:border-[#4FA88A]/60 transition-colors cursor-pointer"
                         title={`Inspect evidence ${evId}`}
                       >
                         {evId}
@@ -348,7 +336,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <span className="text-[#6B7585] italic text-[11px]">None cited</span>
+                  <span className="text-muted italic text-[11px]">None cited</span>
                 )}
               </div>
 
@@ -365,7 +353,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                         key={evId}
                         type="button"
                         onClick={() => onSelectEvidence?.(evId)}
-                        className="px-2 py-0.5 rounded bg-[#1A2129] border border-[#2A323C] text-[11px] text-[#C86A6A] hover:text-[#E4E8EE] hover:border-[#C86A6A]/60 transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-raised border border-line text-[11px] text-[#C86A6A] hover:text-ink hover:border-[#C86A6A]/60 transition-colors cursor-pointer"
                         title={`Inspect counter-evidence ${evId}`}
                       >
                         {evId}
@@ -373,7 +361,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <span className="text-[#6B7585] italic text-[11px]">None observed</span>
+                  <span className="text-muted italic text-[11px]">None observed</span>
                 )}
               </div>
             </div>
@@ -387,61 +375,61 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
           return (
             <div className="space-y-3 text-xs font-mono">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#7FA3C4] bg-[#1A2129] px-2 py-0.5 rounded border border-[#2A323C]">
+                <span className="text-xs font-bold text-link bg-raised px-2 py-0.5 rounded border border-line">
                   Candidate #{hyp.rank}
                 </span>
-                <StatusPill status={hyp.status || 'PROPOSED'} size="sm" />
+                <StatusPill status={hyp.status || 'UNKNOWN'} size="sm" />
               </div>
 
-              <div className="p-2.5 rounded bg-[#0C1014] border border-[#1F262E] font-sans text-xs text-[#E4E8EE] leading-relaxed">
+              <div className="p-2.5 rounded bg-canvas border border-[#1F262E] font-sans text-xs text-ink leading-relaxed">
                 {hyp.summary}
               </div>
 
               {hyp.description && (
-                <p className="text-[11px] text-[#A7B0BC] font-sans leading-relaxed">
+                <p className="text-[11px] text-secondary font-sans leading-relaxed">
                   {hyp.description}
                 </p>
               )}
 
               {/* Heuristic Score Callout */}
-              <div className="p-2.5 rounded bg-[#0C1014] border border-[#1F262E] space-y-1">
+              <div className="p-2.5 rounded bg-canvas border border-[#1F262E] space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#6B7585]">Heuristic Score:</span>
-                  <span className="text-sm font-bold text-[#7FA3C4] tabular-nums">
+                  <span className="text-muted">Heuristic Score:</span>
+                  <span className="text-sm font-bold text-link tabular-nums">
                     {hyp.confidenceScore == null ? 'Unscored' : formatConfidence(hyp.confidenceScore)}
                   </span>
                 </div>
-                <span className="text-[10px] text-[#6B7585] block">
+                <span className="text-[10px] text-muted block">
                   Relative candidate prioritization metric (S = T + O + A - C)
                 </span>
               </div>
 
               {/* Factor Breakdown if available */}
               <div className="space-y-1.5 pt-1 border-t border-[#1F262E] text-[11px]">
-                <span className="text-[#6B7585] font-semibold uppercase text-[10px] block">
+                <span className="text-muted font-semibold uppercase text-[10px] block">
                   Deterministic Factors
                 </span>
                 {bd ? (
                   <div className="grid grid-cols-2 gap-1.5">
-                    <div className="p-1.5 rounded bg-[#0C1014] border border-[#1F262E] flex justify-between">
-                      <span className="text-[#6B7585]">T (Time):</span>
-                      <span className="text-[#E4E8EE] font-bold">+{bd.temporalPoints}</span>
+                    <div className="p-1.5 rounded bg-canvas border border-[#1F262E] flex justify-between">
+                      <span className="text-muted">T (Time):</span>
+                      <span className="text-ink font-bold">+{bd.temporalPoints}</span>
                     </div>
-                    <div className="p-1.5 rounded bg-[#0C1014] border border-[#1F262E] flex justify-between">
-                      <span className="text-[#6B7585]">O (Overlap):</span>
-                      <span className="text-[#E4E8EE] font-bold">+{bd.overlapPoints}</span>
+                    <div className="p-1.5 rounded bg-canvas border border-[#1F262E] flex justify-between">
+                      <span className="text-muted">O (Overlap):</span>
+                      <span className="text-ink font-bold">+{bd.overlapPoints}</span>
                     </div>
-                    <div className="p-1.5 rounded bg-[#0C1014] border border-[#1F262E] flex justify-between">
-                      <span className="text-[#6B7585]">A (Agree):</span>
-                      <span className="text-[#E4E8EE] font-bold">+{bd.agreementPoints}</span>
+                    <div className="p-1.5 rounded bg-canvas border border-[#1F262E] flex justify-between">
+                      <span className="text-muted">A (Agree):</span>
+                      <span className="text-ink font-bold">+{bd.agreementPoints}</span>
                     </div>
-                    <div className="p-1.5 rounded bg-[#0C1014] border border-[#1F262E] flex justify-between">
-                      <span className="text-[#6B7585]">C (Penalty):</span>
+                    <div className="p-1.5 rounded bg-canvas border border-[#1F262E] flex justify-between">
+                      <span className="text-muted">C (Penalty):</span>
                       <span className="text-[#C86A6A] font-bold">-{bd.contradictionPenalty}</span>
                     </div>
                   </div>
                 ) : (
-                  <span className="text-[#6B7585] italic">Factor breakdown unavailable for candidate</span>
+                  <span className="text-muted italic">Factor breakdown unavailable for candidate</span>
                 )}
               </div>
 
@@ -458,7 +446,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                         key={evId}
                         type="button"
                         onClick={() => onSelectEvidence?.(evId)}
-                        className="px-2 py-0.5 rounded bg-[#1A2129] border border-[#2A323C] text-[11px] text-[#4FA88A] hover:text-[#E4E8EE] hover:border-[#4FA88A]/60 transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-raised border border-line text-[11px] text-[#4FA88A] hover:text-ink hover:border-[#4FA88A]/60 transition-colors cursor-pointer"
                         title={`Inspect evidence ${evId}`}
                       >
                         {evId}
@@ -466,13 +454,13 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <span className="text-[#6B7585] italic text-[11px]">No specific evidence IDs linked</span>
+                  <span className="text-muted italic text-[11px]">No specific evidence IDs linked</span>
                 )}
               </div>
 
               {/* Counter Evidence */}
               {hyp.counterEvidence && (
-                <div className="p-2 rounded bg-[#0C1014] border border-[#1F262E] text-[11px] text-[#C86A6A] leading-relaxed">
+                <div className="p-2 rounded bg-canvas border border-[#1F262E] text-[11px] text-[#C86A6A] leading-relaxed">
                   <span className="font-semibold block mb-0.5">Counter Evidence:</span>
                   {hyp.counterEvidence}
                 </div>
@@ -492,37 +480,37 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                   {evt.eventType}
                 </Badge>
                 {evt.isPreFailure && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#1A2129] text-emerald-400 border border-[#2A323C]">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-raised text-emerald-400 border border-line">
                     Pre-Failure
                   </span>
                 )}
               </div>
 
-              <div className="p-2.5 rounded bg-[#0C1014] border border-[#1F262E] font-sans text-xs text-[#E4E8EE] leading-relaxed font-semibold">
+              <div className="p-2.5 rounded bg-canvas border border-[#1F262E] font-sans text-xs text-ink leading-relaxed font-semibold">
                 {evt.title || evt.summary}
               </div>
 
               {evt.description && evt.description !== (evt.title || evt.summary) && (
-                <p className="text-[11px] text-[#A7B0BC] font-mono leading-relaxed p-2 rounded bg-[#080B0E] border border-[#1F262E]">
+                <p className="text-[11px] text-secondary font-mono leading-relaxed p-2 rounded bg-[#080B0E] border border-[#1F262E]">
                   {evt.description}
                 </p>
               )}
 
               <div className="space-y-1.5 pt-1 border-t border-[#1F262E] text-[11px]">
-                <div className="flex justify-between text-[#6B7585]">
+                <div className="flex justify-between text-muted">
                   <span>Timestamp:</span>
-                  <span className="text-[#A7B0BC]">{formatDate(evt.timestamp)}</span>
+                  <span className="text-secondary">{formatDate(evt.timestamp)}</span>
                 </div>
                 {evt.source && (
-                  <div className="flex justify-between text-[#6B7585]">
+                  <div className="flex justify-between text-muted">
                     <span>Source:</span>
-                    <span className="text-[#A7B0BC]">{evt.source}</span>
+                    <span className="text-secondary">{evt.source}</span>
                   </div>
                 )}
                 {evt.associatedCommitSha && (
-                  <div className="flex justify-between text-[#6B7585]">
+                  <div className="flex justify-between text-muted">
                     <span>Commit SHA:</span>
-                    <span className="text-[#7FA3C4]">{evt.associatedCommitSha.substring(0, 7)}</span>
+                    <span className="text-link">{evt.associatedCommitSha.substring(0, 7)}</span>
                   </div>
                 )}
               </div>
@@ -530,11 +518,11 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
               {/* Linked Evidence reference */}
               {evRef && (
                 <div className="pt-2 border-t border-[#1F262E]">
-                  <span className="text-[#6B7585] text-[11px] block mb-1.5">Linked Evidence Item:</span>
+                  <span className="text-muted text-[11px] block mb-1.5">Linked Evidence Item:</span>
                   <button
                     type="button"
                     onClick={() => onSelectEvidence?.(evRef)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1A2129] border border-[#2A323C] text-[#7FA3C4] hover:text-[#E4E8EE] hover:border-[#7FA3C4] transition-colors cursor-pointer text-xs"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-raised border border-line text-link hover:text-ink hover:border-[#7FA3C4] transition-colors cursor-pointer text-xs"
                     title={`Inspect linked evidence ${evRef}`}
                   >
                     <FileText className="w-3.5 h-3.5" />

@@ -22,8 +22,9 @@ export function useResource<T>(load: () => Promise<T>) {
     }
   }, [load]);
   useEffect(() => {
-    void retry();
-    return () => { generation.current++; };
+    let mounted = true;
+    queueMicrotask(() => { if (mounted) void retry(); });
+    return () => { mounted = false; generation.current++; };
   }, [retry]);
   return { ...state, retry };
 }

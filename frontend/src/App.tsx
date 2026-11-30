@@ -7,7 +7,7 @@ import { Header } from './components/layout/Header';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { NewInvestigationPage } from './pages/NewInvestigationPage';
-import { InvestigationDetailPage } from './pages/InvestigationDetailPage';
+const InvestigationDetailPage = React.lazy(() => import('./pages/InvestigationDetailPage').then(module => ({default: module.InvestigationDetailPage})));
 import { HistoryPage } from './pages/HistoryPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AuthProvider } from './context/AuthContext';
@@ -16,7 +16,7 @@ import { DevPersonaModal } from './components/auth/DevPersonaModal';
 export const WorkbenchLayout: React.FC = () => {
   const [menu, setMenu] = useState(false);
   return (
-    <div className="flex h-screen bg-[#0C1014] text-[#E4E8EE] overflow-hidden font-sans">
+    <div className="flex h-screen bg-canvas text-ink overflow-hidden font-sans">
       <div className="desktop-nav"><Sidebar /></div>
       {menu && <Modal drawer label="Workbench navigation" onClose={() => setMenu(false)}>
         <button className="drawer-close" aria-label="Close navigation" onClick={() => setMenu(false)}><X /></button>
@@ -45,7 +45,7 @@ export const AppContent: React.FC = () => {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/new" element={<NewInvestigationPage />} />
           <Route path="/investigations/new" element={<NewInvestigationPage />} />
-          <Route path="/investigations/:id" element={<InvestigationDetailPage />} />
+          <Route path="/investigations/:id" element={<React.Suspense fallback={<p role="status">Opening dossier…</p>}><InvestigationDetailPage /></React.Suspense>} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/investigations" element={<HistoryPage />} />
           <Route path="/settings" element={<SettingsPage />} />

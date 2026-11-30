@@ -57,7 +57,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
     const parts: string[] = [];
     if (m.probableCount > 0) parts.push(`${m.probableCount} Probable`);
     if (m.insufficientCount > 0) parts.push(`${m.insufficientCount} Insufficient`);
-    let text = parts.length > 0 ? parts.join(' | ') : 'No hypotheses evaluated';
+    let text = parts.length > 0 ? parts.join(' | ') : 'No probable or insufficient verdicts';
     if (m.failedCount > 0) {
       text += ` | ${m.failedCount} Failed`;
     }
@@ -71,8 +71,8 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       const isPending = inv.verdict === 'REPORT_PENDING' || inv.verdict === 'PENDING';
       const isSuspicious =
         inv.verdict === 'CONFIRMED' &&
-        (inv.rawInvestigation?.claimsCount ?? 0) === 0 &&
-        (inv.report?.supportingEvidenceIds?.length ?? 0) === 0;
+        inv.claimsCount === 0 &&
+        inv.report?.supportingEvidenceIds?.length === 0;
       return isFailed || isPending || isSuspicious;
     });
   }, [items]);
@@ -88,84 +88,84 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       {/* 2x2 Dense Telemetry Metric Tiles */}
       <div className="grid grid-cols-2 gap-3">
         {/* Tile 1: Total Investigations */}
-        <div className="p-3.5 rounded-lg border border-[#2A323C] bg-[#141A20] hover:border-[#3D4856] transition-all">
+        <div className="p-3.5 rounded-lg border border-line bg-surface hover:border-[#3D4856] transition-all">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#A7B0BC] font-semibold truncate">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-secondary font-semibold truncate">
               Investigations Analyzed
             </span>
-            <Activity className="w-3.5 h-3.5 text-[#7FA3C4] shrink-0" />
+            <Activity className="w-3.5 h-3.5 text-link shrink-0" />
           </div>
-          <div className="text-2xl font-bold font-mono text-[#E4E8EE] tracking-tight tabular-nums leading-none">
+          <div className="text-2xl font-bold font-mono text-ink tracking-tight tabular-nums leading-none">
             {total}
           </div>
-          <p className="text-[10px] font-mono text-[#6B7585] mt-1.5 truncate">
+          <p className="text-[10px] font-mono text-muted mt-1.5 truncate">
             {total > 0 ? `${total} persisted records` : 'No runs yet'}
           </p>
         </div>
 
         {/* Tile 2: Errors Diagnosed */}
-        <div className="p-3.5 rounded-lg border border-[#2A323C] bg-[#141A20] hover:border-[#3D4856] transition-all">
+        <div className="p-3.5 rounded-lg border border-line bg-surface hover:border-[#3D4856] transition-all">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#A7B0BC] font-semibold truncate">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-secondary font-semibold truncate">
               Errors Diagnosed
             </span>
             <Flame className="w-3.5 h-3.5 text-[#C86A6A] shrink-0" />
           </div>
-          <div className="text-2xl font-bold font-mono text-[#E4E8EE] tracking-tight tabular-nums leading-none">
-            {effectiveMetrics.totalErrors || total}
+          <div className="text-2xl font-bold font-mono text-ink tracking-tight tabular-nums leading-none">
+            {effectiveMetrics.totalErrors ?? '—'}
           </div>
-          <p className="text-[10px] font-mono text-[#6B7585] mt-1.5 truncate">
-            Multi-line Java crash logs
+          <p className="text-[10px] font-mono text-muted mt-1.5 truncate">
+            Reported across investigation records
           </p>
         </div>
 
         {/* Tile 3: Probable Candidates */}
-        <div className="p-3.5 rounded-lg border border-[#2A323C] bg-[#141A20] hover:border-[#3D4856] transition-all">
+        <div className="p-3.5 rounded-lg border border-line bg-surface hover:border-[#3D4856] transition-all">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#A7B0BC] font-semibold truncate">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-secondary font-semibold truncate">
               Probable Candidates
             </span>
             <AlertTriangle className="w-3.5 h-3.5 text-[#C9A24A] shrink-0" />
           </div>
-          <div className="text-2xl font-bold font-mono text-[#E4E8EE] tracking-tight tabular-nums leading-none">
+          <div className="text-2xl font-bold font-mono text-ink tracking-tight tabular-nums leading-none">
             {effectiveMetrics.probableCount}
           </div>
-          <p className="text-[10px] font-mono text-[#6B7585] mt-1.5 truncate">
+          <p className="text-[10px] font-mono text-muted mt-1.5 truncate">
             Strong overlap candidate{effectiveMetrics.probableCount === 1 ? '' : 's'}
           </p>
         </div>
 
         {/* Tile 4: Agent Root-Cause Verdicts */}
-        <div className="p-3.5 rounded-lg border border-[#2A323C] bg-[#141A20] hover:border-[#3D4856] transition-all">
+        <div className="p-3.5 rounded-lg border border-line bg-surface hover:border-[#3D4856] transition-all">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#A7B0BC] font-semibold truncate">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-secondary font-semibold truncate">
               Agent Root-Cause Verdicts
             </span>
             <ShieldCheck className="w-3.5 h-3.5 text-[#4FA88A] shrink-0" />
           </div>
-          <div className="text-base font-bold font-mono text-[#E4E8EE] tracking-tight tabular-nums leading-none truncate">
+          <div className="text-base font-bold font-mono text-ink tracking-tight tabular-nums leading-none truncate">
             {effectiveMetrics.confirmedCount} Confirmed
           </div>
-          <p className="text-[10px] font-mono text-[#6B7585] mt-1.5 truncate" title={formatVerdictSubtitle(effectiveMetrics)}>
+          <p className="text-[10px] font-mono text-muted mt-1.5 truncate" title={formatVerdictSubtitle(effectiveMetrics)}>
             {formatVerdictSubtitle(effectiveMetrics)}
           </p>
         </div>
       </div>
 
       {/* Verdict Distribution Section - Segmented Interactive Breakdown */}
-      <div className="p-3.5 rounded-lg border border-[#2A323C] bg-[#141A20] space-y-2.5">
+      <div className="p-3.5 rounded-lg border border-line bg-surface space-y-2.5">
         <div className="flex items-center justify-between text-xs font-mono">
-          <span className="text-[#B0B8C4] uppercase tracking-wider text-[11px] font-semibold">
+          <span className="text-secondary uppercase tracking-wider text-[11px] font-semibold">
             Verdict Distribution Breakdown
           </span>
-          <span className="text-[#828D9E] text-[11px] tabular-nums">
+          <span className="text-muted text-[11px] tabular-nums">
             {total} Total Evaluated
           </span>
         </div>
 
         {/* Segmented Distribution Bar (~6px height) */}
         <div
-          className="h-2 w-full bg-[#1A2129] rounded-full overflow-hidden flex border border-[#1F262E] cursor-pointer"
+          className="h-2 w-full bg-raised rounded-full overflow-hidden flex border border-[#1F262E] cursor-pointer"
           title="Click any segment to filter the triage table"
         >
           {confirmedPct > 0 && (
@@ -203,14 +203,14 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
         </div>
 
         {/* Interactive Filter Legend */}
-        <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono pt-1 text-[#828D9E]">
+        <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono pt-1 text-muted">
           <button
             type="button"
             onClick={() => onSelectVerdictFilter?.(activeVerdictFilter === 'CONFIRMED' ? 'ALL' : 'CONFIRMED')}
             className={`flex items-center gap-1.5 px-1.5 py-1 rounded transition-colors text-left ${
               activeVerdictFilter === 'CONFIRMED'
-                ? 'bg-[#1A2129] border border-[#4FA88A]/50 text-[#E4E8EE]'
-                : 'hover:bg-[#1A2129] hover:text-[#E4E8EE]'
+                ? 'bg-raised border border-[#4FA88A]/50 text-ink'
+                : 'hover:bg-raised hover:text-ink'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-[#4FA88A] shrink-0" />
@@ -222,8 +222,8 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
             onClick={() => onSelectVerdictFilter?.(activeVerdictFilter === 'PROBABLE' ? 'ALL' : 'PROBABLE')}
             className={`flex items-center gap-1.5 px-1.5 py-1 rounded transition-colors text-left ${
               activeVerdictFilter === 'PROBABLE'
-                ? 'bg-[#1A2129] border border-[#C9A24A]/50 text-[#E4E8EE]'
-                : 'hover:bg-[#1A2129] hover:text-[#E4E8EE]'
+                ? 'bg-raised border border-[#C9A24A]/50 text-ink'
+                : 'hover:bg-raised hover:text-ink'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-[#C9A24A] shrink-0" />
@@ -235,8 +235,8 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
             onClick={() => onSelectVerdictFilter?.(activeVerdictFilter === 'INSUFFICIENT_EVIDENCE' ? 'ALL' : 'INSUFFICIENT_EVIDENCE')}
             className={`flex items-center gap-1.5 px-1.5 py-1 rounded transition-colors text-left ${
               activeVerdictFilter === 'INSUFFICIENT_EVIDENCE'
-                ? 'bg-[#1A2129] border border-[#7C8796]/50 text-[#E4E8EE]'
-                : 'hover:bg-[#1A2129] hover:text-[#E4E8EE]'
+                ? 'bg-raised border border-[#7C8796]/50 text-ink'
+                : 'hover:bg-raised hover:text-ink'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-[#7C8796] shrink-0" />
@@ -249,8 +249,8 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
               onClick={() => onSelectVerdictFilter?.(activeVerdictFilter === 'PENDING' ? 'ALL' : 'PENDING')}
               className={`flex items-center gap-1.5 px-1.5 py-1 rounded transition-colors text-left ${
                 activeVerdictFilter === 'PENDING'
-                  ? 'bg-[#1A2129] border border-[#6E9CC4]/50 text-[#E4E8EE]'
-                : 'hover:bg-[#1A2129] hover:text-[#E4E8EE]'
+                  ? 'bg-raised border border-[#6E9CC4]/50 text-ink'
+                : 'hover:bg-raised hover:text-ink'
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-[#6E9CC4] shrink-0" />
@@ -263,8 +263,8 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
       </div>
 
       {/* Engine & Forensic System Context */}
-      <div className="p-3.5 rounded-lg border border-[#2A323C] bg-[#141A20] space-y-2 text-xs font-mono">
-        <div className="text-[11px] uppercase tracking-wider text-[#A7B0BC] font-semibold flex items-center justify-between">
+      <div className="p-3.5 rounded-lg border border-line bg-surface space-y-2 text-xs font-mono">
+        <div className="text-[11px] uppercase tracking-wider text-secondary font-semibold flex items-center justify-between">
           <span>Engine Runtime</span>
           <span className="flex items-center gap-1 text-[10px] text-[#4FA88A]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#4FA88A]" />
@@ -273,34 +273,34 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
         </div>
         <div className="divide-y divide-[#1F262E] text-[11px]">
           <div className="py-1.5 flex items-center justify-between">
-            <span className="text-[#6B7585] flex items-center gap-1.5">
-              <Server className="w-3 h-3 text-[#7FA3C4]" />
+            <span className="text-muted flex items-center gap-1.5">
+              <Server className="w-3 h-3 text-link" />
               Spring Boot Core
             </span>
-            <span className="text-[#E4E8EE]">{isOnline ? '8080 : UP' : 'OFFLINE'}</span>
+            <span className="text-ink">{isOnline ? '8080 : UP' : 'OFFLINE'}</span>
           </div>
           <div className="py-1.5 flex items-center justify-between">
-            <span className="text-[#6B7585] flex items-center gap-1.5">
-              <Cpu className="w-3 h-3 text-[#7FA3C4]" />
+            <span className="text-muted flex items-center gap-1.5">
+              <Cpu className="w-3 h-3 text-link" />
               Bifrost Gateway
             </span>
-            <span className="text-[#7FA3C4]">gemini-3.8-flash</span>
+            <span className="text-link">gemini-3.8-flash</span>
           </div>
           <div className="py-1.5 flex items-center justify-between">
-            <span className="text-[#6B7585] flex items-center gap-1.5">
-              <Database className="w-3 h-3 text-[#7FA3C4]" />
+            <span className="text-muted flex items-center gap-1.5">
+              <Database className="w-3 h-3 text-link" />
               Registry Storage
             </span>
-            <span className="text-[#E4E8EE]">PostgreSQL (traceback_db)</span>
+            <span className="text-ink">PostgreSQL (traceback_db)</span>
           </div>
         </div>
       </div>
 
       {/* Flagged Investigation Notice (if not rendered in main column) */}
       {!hideFlaggedSection && needsAttention.length > 0 && (
-        <div className="p-3.5 rounded-lg border border-[#2A323C] border-l-[3px] border-l-[#C9A24A] bg-[#141A20] space-y-2">
+        <div className="p-3.5 rounded-lg border border-line border-l-[3px] border-l-[#C9A24A] bg-surface space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 text-[#E4E8EE] font-mono font-semibold">
+            <div className="flex items-center gap-1.5 text-ink font-mono font-semibold">
               <AlertOctagon className="w-3.5 h-3.5 text-[#C9A24A]" />
               <span>Flagged for Review ({needsAttention.length})</span>
             </div>
@@ -310,12 +310,12 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({
             {needsAttention.slice(0, 3).map((item) => (
               <div key={item.investigationId} className="py-1.5 flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-1.5 font-mono truncate">
-                  <span className="text-[#E4E8EE] font-medium truncate">{item.serviceName}</span>
+                  <span className="text-ink font-medium truncate">{item.serviceName}</span>
                   <VerdictBadge verdict={item.verdict} size="sm" />
                 </div>
                 <Link
                   to={`/investigations/${item.investigationId}`}
-                  className="text-xs font-mono text-[#7FA3C4] hover:text-[#E4E8EE] flex items-center gap-1 shrink-0 transition-colors"
+                  className="text-xs font-mono text-link hover:text-ink flex items-center gap-1 shrink-0 transition-colors"
                 >
                   <span>Inspect</span>
                   <ArrowRight className="w-3 h-3" />

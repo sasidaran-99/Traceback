@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Home,
   LayoutDashboard,
@@ -12,6 +12,8 @@ import { useHealth } from '../../hooks/useHealth';
 export const Sidebar: React.FC = () => {
   const { isOnline, isChecking, health } = useHealth();
 
+  const { pathname } = useLocation();
+  const alias = pathname === '/investigations/new' ? '/new' : pathname === '/investigations' ? '/history' : undefined;
   const navItems = [
     { to: '/', label: 'Home', icon: Home },
     { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -25,25 +27,21 @@ export const Sidebar: React.FC = () => {
       {/* Brand Header */}
       <Link
         to="/dashboard"
-        className="px-4 py-4 border-b border-[#1F262E] flex flex-col justify-center hover:bg-[#141A20]/50 transition-colors"
+        className="px-4 py-4 border-b border-[#1F262E] flex flex-col justify-center hover:bg-surface/50 transition-colors"
         title="TraceBack Forensic Workbench"
       >
         <div className="flex items-center gap-2.5">
-          <img
-            src="/assets/traceback-logo.png"
-            alt="TraceBack Logo"
-            className="h-7 w-auto object-contain shrink-0"
-          />
+          <span className="trace-mark" aria-hidden="true">⌁</span>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <span className="font-mono font-bold text-sm tracking-wider text-[#E4E8EE]">
+              <span className="font-mono font-bold text-sm tracking-wider text-ink">
                 TRACEBACK
               </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-[#2A323C] bg-[#141A20] text-[#A7B0BC] font-medium leading-none">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-line bg-surface text-secondary font-medium leading-none">
                 2.0
               </span>
             </div>
-            <p className="text-[11px] font-sans text-[#6B7585] mt-0.5 tracking-normal">
+            <p className="text-[11px] font-sans text-muted mt-0.5 tracking-normal">
               Autonomous Investigation
             </p>
           </div>
@@ -52,7 +50,7 @@ export const Sidebar: React.FC = () => {
 
       {/* Navigation Links */}
       <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
-        <div className="px-3 pb-1 text-[10px] font-sans uppercase tracking-wider text-[#6B7585] font-semibold">
+        <div className="px-3 pb-1 text-[10px] font-sans uppercase tracking-wider text-muted font-semibold">
           Forensics
         </div>
         {navItems.map((item) => {
@@ -64,13 +62,13 @@ export const Sidebar: React.FC = () => {
               end={item.to === '/' || item.to === '/dashboard'}
               className={({ isActive }) =>
                 `flex items-center gap-3 py-2 rounded-md text-xs font-sans transition-all ${
-                  isActive
-                    ? 'bg-[#1A2129] text-[#E4E8EE] border-l-2 border-[#7FA3C4] pl-2.5 font-medium shadow-xs'
-                    : 'text-[#A7B0BC] hover:text-[#E4E8EE] hover:bg-[#141A20] pl-3'
+                  isActive || alias === item.to
+                    ? 'bg-raised text-ink border-l-2 border-[#7FA3C4] pl-2.5 font-medium shadow-xs'
+                    : 'text-secondary hover:text-ink hover:bg-surface pl-3'
                 }`
               }
             >
-              <Icon className="w-4 h-4 shrink-0 text-[#7FA3C4]" />
+              <Icon className="w-4 h-4 shrink-0 text-link" />
               <span>{item.label}</span>
             </NavLink>
           );
@@ -90,7 +88,7 @@ export const Sidebar: React.FC = () => {
                   : 'bg-[#C86A6A]'
               }`}
             />
-            <span className="text-[11px] text-[#A7B0BC]">Investigation Engine</span>
+            <span className="text-[11px] text-secondary">Investigation Engine</span>
           </div>
           <span
             className={`font-mono text-[10px] font-semibold ${
@@ -100,7 +98,7 @@ export const Sidebar: React.FC = () => {
             {isChecking ? 'SYNCING' : isOnline ? 'ONLINE' : 'OFFLINE'}
           </span>
         </div>
-        <div className="flex items-center justify-between text-[10px] font-mono text-[#6B7585] mt-1.5">
+        <div className="flex items-center justify-between text-[10px] font-mono text-muted mt-1.5">
           <span className="truncate">{health?.version ? `v${health.version}` : 'Version unavailable'}</span>
           
         </div>

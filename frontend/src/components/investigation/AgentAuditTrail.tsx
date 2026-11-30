@@ -40,12 +40,12 @@ export const AgentAuditTrail: React.FC<AgentAuditTrailProps> = ({ steps }) => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-text-primary text-sm">
-                      {step.stepName}
+                      {step.stepName || step.stepType || 'Unnamed step'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 text-text-muted font-mono text-[11px] tabular-nums">
                     <Clock className="w-3 h-3 text-text-muted" />
-                    <span>{formatDate(step.timestamp)}</span>
+                    <span>{step.status ?? 'Status unavailable'}</span> · <span>{formatDate(step.timestamp)}</span>
                   </div>
                 </div>
 
@@ -53,17 +53,17 @@ export const AgentAuditTrail: React.FC<AgentAuditTrailProps> = ({ steps }) => {
 
                 {/* Metadata Tags */}
                 {step.metadata && Object.keys(step.metadata).length > 0 && (
-                  <div className="pt-2 border-t border-border-subtle flex flex-wrap gap-2 text-[11px] font-mono">
+                  <details className="agent-metadata"><summary>Execution metadata</summary><div>
                     {Object.entries(step.metadata).map(([k, v]) => (
                       <span
                         key={k}
                         className="px-2 py-0.5 rounded bg-bg-app border border-border-subtle text-text-muted"
                       >
                         <span className="text-text-muted">{k}:</span>{' '}
-                        <span className="text-text-secondary">{String(v)}</span>
+                        <span className="text-text-secondary">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</span>
                       </span>
                     ))}
-                  </div>
+                  </div></details>
                 )}
               </div>
             </div>

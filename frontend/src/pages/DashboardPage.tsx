@@ -15,37 +15,25 @@ import { StatsOverview } from '../components/dashboard/StatsOverview';
 import { RecentInvestigations } from '../components/dashboard/RecentInvestigations';
 import { LoadingSpinner } from '../components/shared/LoadingSpinner';
 import { VerdictBadge } from '../components/shared/VerdictBadge';
-import { investigationApi } from '../api/investigationApi';
-import { useResource } from '../hooks/useResource';
+import { useInvestigationIndex } from '../hooks/useInvestigationIndex';
 import {
-  AuthoritativeInvestigationItem,
-  buildAuthoritativeInvestigations,
   calculateVerdictMetrics,
 } from '../utils/verdictAggregation';
-import { useHealth } from '../hooks/useHealth';
 
 export const DashboardPage: React.FC = () => {
-  const records = useResource(investigationApi.getAllInvestigations);
-  const reports = useResource(investigationApi.getAllAgentReports);
-  const investigations = records.data;
-  const agentReports = reports.data;
-  const isLoading = [records, reports].every(source => source.status === 'loading');
-  const error = [[records, 'Investigation registry'], [reports, 'Agent reports']].flatMap(([source, label]) =>
-    typeof source === 'object' && source.message ? [label + ' (' + source.status + '): ' + source.message] : []
-  ).join(' · ');
+  const index = useInvestigationIndex();
+  const { records, reports, isLoading } = index;
+  const error = index.sources.some(({resource})=>!!resource.message);
+
 
   const [verdictFilter, setVerdictFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const { health } = useHealth();
-
-  const loadData = () => { void records.retry(); void reports.retry(); };
 
 
-  const authoritativeItems: AuthoritativeInvestigationItem[] = React.useMemo(() => {
-    return buildAuthoritativeInvestigations(investigations, agentReports).map(item =>
-      !agentReports && item.verdict === 'REPORT_PENDING' ? { ...item, verdict: 'UNKNOWN' } : item);
-  }, [investigations, agentReports]);
-
+  const loadData = index.retry;
+  const authoritativeItems = index.items;
+  const investigations = records.data;
+  const agentReports = reports.data;
   const metrics = React.useMemo(() => {
     return calculateVerdictMetrics(authoritativeItems);
   }, [authoritativeItems]);
@@ -56,8 +44,8 @@ export const DashboardPage: React.FC = () => {
       const isPending = inv.verdict === 'REPORT_PENDING' || inv.verdict === 'PENDING';
       const isSuspicious =
         inv.verdict === 'CONFIRMED' &&
-        (inv.rawInvestigation?.claimsCount ?? 0) === 0 &&
-        (inv.report?.supportingEvidenceIds?.length ?? 0) === 0;
+        inv.claimsCount === 0 &&
+        inv.report?.supportingEvidenceIds?.length === 0;
       return isFailed || isPending || isSuspicious;
     });
   }, [authoritativeItems]);
@@ -65,38 +53,37 @@ export const DashboardPage: React.FC = () => {
   const needsReviewCount = needsAttentionItems.length;
 
   return (
-    <div className="space-y-5 font-sans">
+    <div className="triage-workspace space-y-5 font-sans">
       {/* Single Compact Header: Overview + data-bound summary line */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#1F262E]">
         <div>
           <div className="flex items-center gap-3">
-            <h2 className="text-lg font-mono font-bold text-[#E4E8EE] tracking-tight">
+            <h2 className="text-lg font-mono font-bold text-ink tracking-tight">
               Triage Workspace
             </h2>
-            {records.data && reports.data && <div className="text-xs font-mono text-[#B0B8C4] flex items-center gap-1.5">
+            {records.data && reports.data && <div className="text-xs font-mono text-secondary flex items-center gap-1.5">
               <span>{authoritativeItems.length} investigations</span>
-              <span className="text-[#828D9E]">·</span>
+              <span className="text-muted">·</span>
               <span className="text-[#4FA88A]">{metrics.confirmedCount} confirmed</span>
-              <span className="text-[#828D9E]">·</span>
+              <span className="text-muted">·</span>
               <span className="text-[#C9A24A]">{metrics.probableCount} probable</span>
-              <span className="text-[#828D9E]">·</span>
+              <span className="text-muted">·</span>
               <span className="text-[#E5A84B] font-semibold">{needsReviewCount} needs review</span>
             </div>}
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1A2129] text-[#7FA3C4] border border-[#2A323C]">
-              v{health?.version || '2.0.0'}
-            </span>
+
           </div>
-          <p className="text-xs text-[#828D9E] mt-1 font-sans">
+          <p className="text-xs text-muted mt-1 font-sans">
             Don't just tell developers that something broke — prove where, when, and why it occurred with deterministic code-level correlation.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
+
           <button
             type="button"
             onClick={loadData}
             disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-xs font-mono text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-line bg-surface hover:bg-raised text-xs font-mono text-secondary hover:text-ink transition-colors"
             title="Refresh dashboard telemetry"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -114,17 +101,8 @@ export const DashboardPage: React.FC = () => {
 
       {/* Backend Alert State */}
       {error && (
-        <div className="p-3.5 rounded-lg border border-[#C86A6A]/30 bg-[#141A20] text-xs text-[#C86A6A] flex items-center justify-between border-l-[3px] border-l-[#C86A6A]">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span><strong className="font-mono">Backend Connection Alert:</strong> {error}</span>
-          </div>
-          <button
-            onClick={loadData}
-            className="font-mono underline text-xs hover:text-[#E4E8EE]"
-          >
-            Retry
-          </button>
+        <div className="p-3.5 rounded-lg border border-[#C86A6A]/30 bg-surface text-xs text-[#C86A6A] flex items-center justify-between border-l-[3px] border-l-[#C86A6A]">
+          <ShieldAlert size={16} /> <div>{index.sources.filter(s=>s.resource.message).map(({label,resource})=><p key={label}>{label} {resource.status}. {resource.message} <button className="underline" onClick={resource.retry}>Retry {label.toLowerCase()}</button></p>)}{authoritativeItems.length>0 && 'Showing available records.'}</div>
         </div>
       )}
 
@@ -139,11 +117,11 @@ export const DashboardPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-[#C9A24A] shrink-0" />
-                    <h3 className="text-xs font-mono font-bold text-[#E4E8EE] tracking-tight uppercase">
+                    <h3 className="text-xs font-mono font-bold text-ink tracking-tight uppercase">
                       Needs Attention ({needsAttentionItems.length})
                     </h3>
                   </div>
-                  <span className="text-[11px] font-mono text-[#828D9E]">
+                  <span className="text-[11px] font-mono text-muted">
                     Pending review or uncorroborated hypotheses
                   </span>
                 </div>
@@ -155,21 +133,21 @@ export const DashboardPage: React.FC = () => {
                       className="py-2 flex items-center justify-between gap-3 font-mono"
                     >
                       <div className="flex items-center gap-2.5 truncate">
-                        <span className="text-[#E4E8EE] font-semibold truncate">
+                        <span className="text-ink font-semibold truncate">
                           {item.serviceName}
                         </span>
-                        <span className="text-[11px] text-[#828D9E] capitalize truncate">
+                        <span className="text-[11px] text-muted capitalize truncate">
                           ({item.environment})
                         </span>
                         <VerdictBadge verdict={item.verdict} size="sm" />
-                        <span className="text-[11px] text-[#B0B8C4] truncate hidden md:inline">
+                        <span className="text-[11px] text-secondary truncate hidden md:inline">
                           {item.primaryRootCause || 'Awaiting agent synthesis'}
                         </span>
                       </div>
 
                       <Link
                         to={`/investigations/${item.investigationId}`}
-                        className="inline-flex items-center gap-1 text-[11px] text-[#7FA3C4] hover:text-[#E4E8EE] shrink-0 ml-2"
+                        className="inline-flex items-center gap-1 text-[11px] text-link hover:text-ink shrink-0 ml-2"
                       >
                         <span>Review</span>
                         <ArrowRight className="w-3 h-3" />
@@ -191,15 +169,15 @@ export const DashboardPage: React.FC = () => {
                 onSearchQueryChange={setSearchQuery}
               />
             ) : (
-              <div className="rounded-lg border border-[#2A323C] bg-[#141A20] p-8 text-center space-y-3">
-                <div className="w-10 h-10 rounded-lg bg-[#1A2129] border border-[#2A323C] mx-auto flex items-center justify-center text-[#7FA3C4]">
+              <div className="rounded-lg border border-line bg-surface p-8 text-center space-y-3">
+                <div className="w-10 h-10 rounded-lg bg-raised border border-line mx-auto flex items-center justify-center text-link">
                   <Terminal className="w-5 h-5" />
                 </div>
                 <div className="max-w-md mx-auto space-y-1">
-                  <h3 className="text-sm font-semibold font-mono text-[#E4E8EE]">
+                  <h3 className="text-sm font-semibold font-mono text-ink">
                     No Investigations Recorded Yet
                   </h3>
-                  <p className="text-xs text-[#828D9E] leading-relaxed">
+                  <p className="text-xs text-muted leading-relaxed">
                     Start an autonomous failure investigation by providing a local Git repository path and crash logs or stack traces.
                   </p>
                 </div>
@@ -215,38 +193,39 @@ export const DashboardPage: React.FC = () => {
               </div>
             )}
 
-            {/* Engineering Grounding Principles Footer Strip */}
+            <details className="triage-guide"><summary>Investigation methods</summary>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono pt-1">
-              <div className="p-3.5 rounded-lg border border-[#1F262E] bg-[#141A20] space-y-1.5">
-                <div className="flex items-center gap-2 text-[#7FA3C4] font-semibold text-xs">
+              <div className="p-3.5 rounded-lg border border-[#1F262E] bg-surface space-y-1.5">
+                <div className="flex items-center gap-2 text-link font-semibold text-xs">
                   <Database className="w-3.5 h-3.5" />
                   <span>Deterministic Scoring</span>
                 </div>
-                <p className="text-[#828D9E] text-[11px] font-sans leading-relaxed">
+                <p className="text-muted text-[11px] font-sans leading-relaxed">
                   Hypothesis ranking is grounded strictly in code and config changes: $S = T + O + A - C$.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg border border-[#1F262E] bg-[#141A20] space-y-1.5">
+              <div className="p-3.5 rounded-lg border border-[#1F262E] bg-surface space-y-1.5">
                 <div className="flex items-center gap-2 text-[#4FA88A] font-semibold text-xs">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Cryptographic Registry</span>
                 </div>
-                <p className="text-[#828D9E] text-[11px] font-sans leading-relaxed">
+                <p className="text-muted text-[11px] font-sans leading-relaxed">
                   Every piece of evidence is tracked with SHA-256 payload checksums in the PostgreSQL evidence store.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-lg border border-[#1F262E] bg-[#141A20] space-y-1.5">
-                <div className="flex items-center gap-2 text-[#7FA3C4] font-semibold text-xs">
+              <div className="p-3.5 rounded-lg border border-[#1F262E] bg-surface space-y-1.5">
+                <div className="flex items-center gap-2 text-link font-semibold text-xs">
                   <Activity className="w-3.5 h-3.5" />
                   <span>Sequential Auditing</span>
                 </div>
-                <p className="text-[#828D9E] text-[11px] font-sans leading-relaxed">
+                <p className="text-muted text-[11px] font-sans leading-relaxed">
                   Every step documents deterministic ingestion, research queries, LLM reasoning, and claim grounding.
                 </p>
               </div>
             </div>
+            </details>
           </div>
 
           {/* Right Column (4 cols): Contextual Inspector Panel */}
@@ -256,6 +235,7 @@ export const DashboardPage: React.FC = () => {
               investigations={investigations}
               agentReports={agentReports}
               metrics={metrics}
+              hideFlaggedSection
               activeVerdictFilter={verdictFilter}
               onSelectVerdictFilter={setVerdictFilter}
             />}

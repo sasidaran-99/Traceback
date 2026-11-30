@@ -84,18 +84,18 @@ export const StackTraceEditor: React.FC<StackTraceEditorProps> = ({
   }, [value]);
 
   return (
-    <div className="rounded-lg border border-[#2A323C] bg-[#0C1014] overflow-hidden focus-within:border-[#7FA3C4] transition-colors font-mono">
+    <div className="rounded-lg border border-line bg-canvas overflow-hidden focus-within:border-[#7FA3C4] transition-colors font-mono">
       {/* Editor Header Bar */}
       <div className="px-3.5 py-2 bg-[#0E1216] border-b border-[#1F262E] flex items-center justify-between text-xs select-none">
-        <div className="flex items-center gap-2 text-[#B0B8C4]">
-          <Code className="w-3.5 h-3.5 text-[#7FA3C4]" />
-          <span className="font-semibold text-[#E4E8EE]">Java Stack Trace</span>
+        <div className="flex items-center gap-2 text-secondary">
+          <Code className="w-3.5 h-3.5 text-link" />
+          <span className="font-semibold text-ink">Java Stack Trace</span>
           {isOptional ? (
-            <span className="text-[10px] text-[#B0B8C4] px-1.5 py-0.2 rounded bg-[#1A2129] border border-[#2A323C]">
+            <span className="text-[10px] text-secondary px-1.5 py-0.2 rounded bg-raised border border-line">
               Optional
             </span>
           ) : (
-            <span className="text-[10px] text-[#828D9E]">
+            <span className="text-[10px] text-muted">
               Root Cause Telemetry
             </span>
           )}
@@ -103,7 +103,7 @@ export const StackTraceEditor: React.FC<StackTraceEditorProps> = ({
 
         <div className="flex items-center gap-2">
           {lineCount > 0 && (
-            <span className="text-[10px] text-[#828D9E]">
+            <span className="text-[10px] text-muted">
               {lineCount} {lineCount === 1 ? 'line' : 'lines'}
             </span>
           )}
@@ -112,7 +112,7 @@ export const StackTraceEditor: React.FC<StackTraceEditorProps> = ({
             <button
               type="button"
               onClick={() => onChange('')}
-              className="p-1 rounded text-[#828D9E] hover:text-[#C86A6A] hover:bg-[#1A2129] transition-colors"
+              className="p-1 rounded text-muted hover:text-[#C86A6A] hover:bg-raised transition-colors"
               title="Clear Stack Trace"
             >
               <Trash2 className="w-3 h-3" />
@@ -122,7 +122,7 @@ export const StackTraceEditor: React.FC<StackTraceEditorProps> = ({
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1 rounded text-[#828D9E] hover:text-[#E4E8EE] hover:bg-[#1A2129] transition-colors flex items-center gap-1 text-[11px]"
+            className="p-1 rounded text-muted hover:text-ink hover:bg-raised transition-colors flex items-center gap-1 text-[11px]"
             title={isExpanded ? 'Collapse Editor' : 'Expand Editor'}
           >
             {isExpanded ? (
@@ -142,7 +142,7 @@ export const StackTraceEditor: React.FC<StackTraceEditorProps> = ({
 
       {/* Editor Body */}
       <div className="relative">
-        <textarea
+        <textarea aria-label="Stack trace"
           rows={isExpanded ? 12 : 5}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -150,7 +150,7 @@ export const StackTraceEditor: React.FC<StackTraceEditorProps> = ({
             placeholder ||
             'com.zaxxer.hikari.pool.HikariPool.createTimeoutException(HikariPool.java:696)\nat com.traceback.order.OrderService.processPayment(OrderService.java:45)'
           }
-          className="w-full p-3 bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#828D9E] focus:outline-none resize-y leading-relaxed"
+          className="w-full p-3 bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none resize-y leading-relaxed"
           spellCheck={false}
         />
       </div>
@@ -158,39 +158,39 @@ export const StackTraceEditor: React.FC<StackTraceEditorProps> = ({
       {/* Stack Trace Parsing Preview */}
       {value.trim() ? (
         parsedInfo && (parsedInfo.exceptionType || parsedInfo.topFrame) ? (
-          <div className="px-3.5 py-2 bg-[#141A20] border-t border-[#1F262E] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="px-3.5 py-2 bg-surface border-t border-[#1F262E] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 truncate">
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#4FA88A] px-1.5 py-0.5 rounded bg-[#4FA88A]/10 border border-[#4FA88A]/30 shrink-0">
                 <CheckCircle2 className="w-2.5 h-2.5" />
                 Parsed Telemetry
               </span>
               {parsedInfo.exceptionType && (
-                <span className="text-[#E4E8EE] font-semibold truncate">
+                <span className="text-ink font-semibold truncate">
                   {parsedInfo.exceptionType}
                 </span>
               )}
               {parsedInfo.topFrame && (
-                <span className="text-[#7FA3C4] text-[11px] truncate">
+                <span className="text-link text-[11px] truncate">
                   at {parsedInfo.topFrame.fileName}:{parsedInfo.topFrame.lineNumber}
                 </span>
               )}
             </div>
             {parsedInfo.frameCount > 0 && (
-              <span className="text-[10px] text-[#828D9E] shrink-0">
+              <span className="text-[10px] text-muted shrink-0">
                 {parsedInfo.frameCount} frame{parsedInfo.frameCount === 1 ? '' : 's'} detected
               </span>
             )}
           </div>
         ) : (
-          <div className="px-3.5 py-1.5 bg-[#141A20] border-t border-[#1F262E] flex items-center gap-1.5 text-[11px] text-[#828D9E]">
+          <div className="px-3.5 py-1.5 bg-surface border-t border-[#1F262E] flex items-center gap-1.5 text-[11px] text-muted">
             <AlertCircle className="w-3 h-3 text-[#C9A24A]" />
             <span>Raw text entered — no standard Java stack frame pattern detected yet.</span>
           </div>
         )
       ) : (
-        <div className="px-3 py-1.5 bg-[#0E1216] border-t border-[#1F262E] flex items-center justify-between text-[11px] font-mono text-[#828D9E]">
+        <div className="px-3 py-1.5 bg-[#0E1216] border-t border-[#1F262E] flex items-center justify-between text-[11px] font-mono text-muted">
           <span>Contributes class, method &amp; line coordinate evidence</span>
-          <span className="text-[10px] text-[#828D9E]">UTF-8 &bull; Monospace</span>
+          <span className="text-[10px] text-muted">UTF-8 &bull; Monospace</span>
         </div>
       )}
     </div>

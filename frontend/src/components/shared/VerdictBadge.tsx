@@ -43,7 +43,7 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({
       case 'PARTIALLY_SUPPORTED':
       case 'PROPOSED':
         return {
-          label: norm === 'PARTIALLY_SUPPORTED' ? 'PARTIALLY SUPPORTED' : 'PROBABLE',
+          label: norm.replace(/_/g, ' '),
           icon: AlertTriangle,
           bg: 'bg-transparent',
           text: 'text-[#C9A24A]',
@@ -56,7 +56,7 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({
           icon: HelpCircle,
           bg: 'bg-transparent',
           text: 'text-[#7C8796]',
-          border: 'border-[#2A323C]',
+          border: 'border-line',
         };
       case 'REPORT_PENDING':
         return {
@@ -64,16 +64,16 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({
           icon: Clock,
           bg: 'bg-transparent',
           text: 'text-[#6E9CC4]',
-          border: 'border-[#2A323C]',
+          border: 'border-line',
         };
       case 'PENDING':
       case 'INVESTIGATING':
         return {
-          label: 'PENDING',
+          label: norm,
           icon: Clock,
           bg: 'bg-transparent',
           text: 'text-[#6E9CC4]',
-          border: 'border-[#2A323C]',
+          border: 'border-line',
         };
       case 'VALIDATION_ERROR':
         return {
@@ -81,14 +81,14 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({
           icon: XCircle,
           bg: 'bg-transparent',
           text: 'text-[#7C8796]',
-          border: 'border-[#2A323C]',
+          border: 'border-line',
         };
       case 'FAILED':
       case 'CONTRADICTED':
       case 'REJECTED':
       case 'ERROR':
         return {
-          label: norm === 'CONTRADICTED' ? 'CONTRADICTED' : 'FAILED',
+          label: norm === 'ERROR' ? 'FAILED' : norm,
           icon: XCircle,
           bg: 'bg-transparent',
           text: 'text-[#C86A6A]',
@@ -99,8 +99,8 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({
           label: norm.replace(/_/g, ' '),
           icon: ShieldAlert,
           bg: 'bg-transparent',
-          text: 'text-[#A7B0BC]',
-          border: 'border-[#2A323C]',
+          text: 'text-secondary',
+          border: 'border-line',
         };
     }
   };

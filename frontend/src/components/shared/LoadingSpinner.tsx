@@ -19,9 +19,9 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   };
 
   return (
-    <div className={`flex flex-col items-center justify-center p-6 gap-3 text-dark-400 ${className}`}>
+    <div role="status" aria-label={label || 'Loading'} className={`flex flex-col items-center justify-center p-6 gap-3 text-dark-400 ${className}`}>
       <Loader2 className={`animate-spin text-brand-amber ${sizeClasses[size]}`} />
-      {label && <span className="text-xs font-mono text-dark-300">{label}</span>}
+       {label && <><span className="text-xs font-mono text-dark-300">{label}</span>{size !== 'sm' && <span aria-hidden="true" className="loading-lines"><i/><i/><i/></span>}</>}
     </div>
   );
 };

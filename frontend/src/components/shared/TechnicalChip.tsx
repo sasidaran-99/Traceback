@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 
 export interface TechnicalChipProps {
@@ -20,6 +20,13 @@ export const TechnicalChip: React.FC<TechnicalChipProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
 
+  const [feedback, setFeedback] = useState('');
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => { setCopied(false); setFeedback(''); }, 1800);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
   const displayValue = truncateLength && value.length > truncateLength
     ? `${value.substring(0, truncateLength)}...`
     : value;
@@ -29,17 +36,17 @@ export const TechnicalChip: React.FC<TechnicalChipProps> = ({
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      setFeedback('Copied to clipboard');
     } catch {
-      // ignore
+      setFeedback('Could not access clipboard');
     }
   };
 
   const variantStyles = {
-    code: 'bg-[#141A20] text-[#E4E8EE] border-[#2A323C]',
-    evidence: 'bg-[#141A20] text-[#7FA3C4] border-[#2A323C]',
-    commit: 'bg-[#141A20] text-[#7FA3C4] border-[#2A323C]',
-    neutral: 'bg-[#141A20] text-[#A7B0BC] border-[#2A323C]',
+    code: 'bg-surface text-ink border-line',
+    evidence: 'bg-surface text-link border-line',
+    commit: 'bg-surface text-link border-line',
+    neutral: 'bg-surface text-secondary border-line',
   };
 
   return (
@@ -47,13 +54,14 @@ export const TechnicalChip: React.FC<TechnicalChipProps> = ({
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border font-mono text-xs tabular-nums ${variantStyles[variant]} ${className}`}
       title={value}
     >
-      {label && <span className="text-[#6B7585] font-sans font-medium text-[11px]">{label}:</span>}
+      {label && <span className="text-muted font-sans font-medium text-[11px]">{label}:</span>}
       <span className="select-all">{displayValue}</span>
+      {feedback && <span role="status" className="copy-toast">{feedback}</span>}
       {copyable && (
         <button
           type="button"
           onClick={handleCopy}
-          className="text-[#6B7585] hover:text-[#E4E8EE] transition-colors focus:outline-none"
+          className="text-muted hover:text-ink transition-colors focus:outline-none"
           title={`Copy ${label || 'value'}: ${value}`}
         >
           {copied ? <Check className="w-3 h-3 text-[#4FA88A]" /> : <Copy className="w-3 h-3" />}

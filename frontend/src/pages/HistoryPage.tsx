@@ -1,3 +1,4 @@
+import { candidateScoreFor } from '../utils/verdictAggregation';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -14,26 +15,17 @@ import {
   Layers,
   Server,
 } from 'lucide-react';
-import { investigationApi } from '../api/investigationApi';
-import { useResource } from '../hooks/useResource';
-import {
-  AuthoritativeInvestigationItem,
-  buildAuthoritativeInvestigations,
-} from '../utils/verdictAggregation';
+import { useInvestigationIndex } from '../hooks/useInvestigationIndex';
 import { VerdictBadge } from '../components/shared/VerdictBadge';
 import { TechnicalChip } from '../components/shared/TechnicalChip';
 import { LoadingSpinner } from '../components/shared/LoadingSpinner';
 import { formatDate, formatConfidence } from '../utils/formatters';
 
 export const HistoryPage: React.FC = () => {
-  const records = useResource(investigationApi.getAllInvestigations);
-  const reports = useResource(investigationApi.getAllAgentReports);
-  const investigations = records.data;
-  const agentReports = reports.data;
-  const isLoading = [records, reports].every(source => source.status === 'loading');
-  const error = [[records, 'Investigation registry'], [reports, 'Agent reports']].flatMap(([source, label]) =>
-    typeof source === 'object' && source.message ? [label + ' (' + source.status + '): ' + source.message] : []
-  ).join(' · ');
+  const index = useInvestigationIndex();
+  const { isLoading } = index;
+  const error = index.sources.some(({resource})=>!!resource.message);
+
 
 
   // Filters
@@ -44,14 +36,8 @@ export const HistoryPage: React.FC = () => {
   // Selected row for contextual inspector
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const fetchHistory = () => { void records.retry(); void reports.retry(); };
-
-
-  const items: AuthoritativeInvestigationItem[] = React.useMemo(() => {
-    return buildAuthoritativeInvestigations(investigations, agentReports).map(item =>
-      !agentReports && item.verdict === 'REPORT_PENDING' ? { ...item, verdict: 'UNKNOWN' } : item);
-  }, [investigations, agentReports]);
-
+  const fetchHistory = index.retry;
+  const items = index.items;
   // Unique environments
   const environments = React.useMemo(() => {
     const set = new Set<string>();
@@ -96,26 +82,26 @@ export const HistoryPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-4 font-sans select-none">
+    <div className="archive-workspace space-y-4 font-sans select-none">
       {/* Compact Operational Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-[#1F262E]">
         <div>
-          <h2 className="text-base font-mono font-bold text-[#E4E8EE] flex items-center gap-2">
-            <History className="w-4 h-4 text-[#7FA3C4]" />
+          <h2 className="text-base font-mono font-bold text-ink flex items-center gap-2">
+            <History className="w-4 h-4 text-link" />
             Investigation Archive
           </h2>
-          <p className="text-xs text-[#6B7585] mt-0.5 font-sans">
+          <p className="text-xs text-muted mt-0.5 font-sans">
             Complete persistent record of autonomous forensic investigations.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono text-[#A7B0BC]">
-            Showing <strong className="text-[#E4E8EE]">{filtered.length}</strong> of {items.length} records
+          <span className="text-xs font-mono text-secondary">
+            {isLoading || error && !items.length ? 'Awaiting registry data' : <>{index.incomplete ? 'Available' : 'Showing'} <strong className="text-ink">{filtered.length}</strong> of {items.length} records</>}
           </span>
           <button
             onClick={fetchHistory}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-xs font-mono text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-line bg-surface hover:bg-raised text-xs font-mono text-secondary hover:text-ink transition-colors"
             title="Sync records with database"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
@@ -125,21 +111,21 @@ export const HistoryPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg border border-[#2A323C] bg-[#141A20]">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg border border-line bg-surface">
         {/* Search */}
         <div className="relative flex-1 min-w-[240px]">
-          <Search className="w-3.5 h-3.5 text-[#6B7585] absolute left-3 top-2.5" />
+          <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by ID, service name, or summary keyword..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-md border border-[#2A323C] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#6B7585] focus:outline-none focus:border-[#7FA3C4]"
+            placeholder="Search by ID, service name, or summary keyword..." aria-label="Search investigation archive"
+            className="w-full pl-8 pr-3 py-1.5 rounded-md border border-line bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none focus:border-[#7FA3C4]"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-2 text-[#6B7585] hover:text-[#E4E8EE]"
+              className="absolute right-2.5 top-2 text-muted hover:text-ink"
               title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
@@ -150,11 +136,11 @@ export const HistoryPage: React.FC = () => {
         {/* Environment Filter */}
         {environments.length > 1 && (
           <div className="flex items-center gap-1.5 text-xs font-mono">
-            <Filter className="w-3.5 h-3.5 text-[#6B7585]" />
+            <Filter className="w-3.5 h-3.5 text-muted" />
             <select
               value={envFilter}
               onChange={(e) => setEnvFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-md border border-[#2A323C] bg-[#0C1014] text-xs font-mono text-[#A7B0BC] focus:outline-none focus:border-[#7FA3C4]"
+              className="px-2.5 py-1.5 rounded-md border border-line bg-canvas text-xs font-mono text-secondary focus:outline-none focus:border-[#7FA3C4]"
             >
               <option value="ALL">All Environments</option>
               {environments.map((env) => (
@@ -174,8 +160,8 @@ export const HistoryPage: React.FC = () => {
               onClick={() => setVerdictFilter(tab.id)}
               className={`px-2.5 py-1 rounded-md transition-colors text-xs ${
                 verdictFilter === tab.id
-                  ? 'bg-[#1A2129] text-[#E4E8EE] border border-[#7FA3C4]/50 font-medium'
-                  : 'text-[#A7B0BC] hover:text-[#E4E8EE] hover:bg-[#1A2129]/60'
+                  ? 'bg-raised text-ink border border-[#7FA3C4]/50 font-medium'
+                  : 'text-secondary hover:text-ink hover:bg-raised/60'
               }`}
             >
               {tab.label}
@@ -184,27 +170,27 @@ export const HistoryPage: React.FC = () => {
         </div>
       </div>
 
-      {error && items.length > 0 && <div role="alert" className="resource-note">{error} · Showing available records.</div>}
+      {index.sources.filter(s=>s.resource.message).map(({label,resource})=><div role="alert" className="resource-note" key={label}>{label} {resource.status}. {resource.message} <button onClick={resource.retry}>Retry {label.toLowerCase()}</button></div>)}
       {/* Content */}
       {isLoading ? (
         <div className="py-12">
           <LoadingSpinner label="Fetching investigations from backend registry..." />
         </div>
       ) : error && !items.length ? (
-        <div className="p-3.5 rounded-lg border border-[#C86A6A]/30 bg-[#141A20] text-xs text-[#C86A6A] flex items-center gap-2 border-l-[3px] border-l-[#C86A6A]">
+        <div className="p-3.5 rounded-lg border border-[#C86A6A]/30 bg-surface text-xs text-[#C86A6A] flex items-center gap-2 border-l-[3px] border-l-[#C86A6A]">
           <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+          <span>Archive data unavailable</span>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="p-10 rounded-lg border border-[#2A323C] bg-[#141A20] text-center text-[#6B7585] text-xs space-y-2">
-          <p className="font-mono text-[#A7B0BC]">No investigations match your active filter criteria.</p>
+        <div className="p-10 rounded-lg border border-line bg-surface text-center text-muted text-xs space-y-2">
+          <p className="font-mono text-secondary">No investigations match your active filter criteria.</p>
           <button
             onClick={() => {
               setSearchTerm('');
               setVerdictFilter('ALL');
               setEnvFilter('ALL');
             }}
-            className="text-xs font-mono text-[#7FA3C4] underline hover:text-[#E4E8EE]"
+            className="text-xs font-mono text-link underline hover:text-ink"
           >
             Reset Filters
           </button>
@@ -213,10 +199,10 @@ export const HistoryPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Table Container - Takes full width or 8 cols if inspector is open */}
           <div className={selectedItem ? 'lg:col-span-8' : 'lg:col-span-12'}>
-            <div className="rounded-lg border border-[#2A323C] bg-[#141A20] overflow-hidden shadow-xs">
+            <div className="rounded-lg border border-line bg-surface overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#0E1216] border-b border-[#2A323C] text-[#6B7585] font-mono uppercase text-[11px] tracking-wider">
+                <table className="case-list w-full text-left text-xs">
+                  <thead className="bg-[#0E1216] border-b border-line text-muted font-mono uppercase text-[11px] tracking-wider">
                     <tr>
                       <th className="py-2.5 px-4 font-semibold">Investigation ID</th>
                       <th className="py-2.5 px-4 font-semibold">Service</th>
@@ -226,7 +212,7 @@ export const HistoryPage: React.FC = () => {
                       <th className="py-2.5 px-4 font-semibold">Leading Root-Cause Hypothesis</th>
                       <th className="py-2.5 px-4 font-semibold">
                         <span
-                          className="cursor-help border-b border-dotted border-[#2A323C]"
+                          className="cursor-help border-b border-dotted border-line"
                           title="Deterministic ranking score based on heuristic formula (S = T + O + A - C, not a statistical probability)"
                         >
                           Candidate Score
@@ -236,27 +222,17 @@ export const HistoryPage: React.FC = () => {
                       <th className="py-2.5 px-4 font-semibold text-right">Dossier</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1F262E] text-[#E4E8EE] font-mono">
+                  <tbody className="divide-y divide-[#1F262E] text-ink font-mono">
                     {filtered.map((inv) => {
                       const rootCause =
                         inv.primaryRootCause ||
                         inv.report?.primarySuspectedRootCause ||
                         inv.topHypothesis?.summary ||
-                        (inv.verdict === 'CONFIRMED'
-                          ? 'Confirmed working tree forensic anomaly'
-                          : inv.verdict === 'PROBABLE'
-                          ? 'Probable contributing change identified'
-                          : inv.verdict === 'INSUFFICIENT_EVIDENCE'
-                          ? 'Inconclusive telemetry / Honest abstention'
-                          : 'Inconclusive telemetry');
+                        'No cause recorded';
 
                       const cleanRootCause = rootCause.replace(/^[A-Z_]+:\s*/, '');
 
-                      const candidateScore: number | undefined =
-                        inv.report?.deterministicConfidenceBreakdown?.normalizedScore ??
-                        inv.topHypothesis?.confidenceScore ??
-                        inv.rawInvestigation?.topHypothesis?.confidenceScore ??
-                        undefined;
+                      const candidateScore = candidateScoreFor(inv.report, inv.topHypothesis);
 
                       const updatedTime = inv.completedAt || inv.startedAt;
                       const isSelected = selectedId === inv.investigationId;
@@ -269,12 +245,12 @@ export const HistoryPage: React.FC = () => {
                           onClick={() => setSelectedId(isSelected ? null : inv.investigationId)}
                           className={`transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-[#1A2129] border-l-2 border-l-[#7FA3C4]'
-                              : 'hover:bg-[#1A2129]/60'
+                              ? 'bg-raised border-l-2 border-l-[#7FA3C4]'
+                              : 'hover:bg-raised/60'
                           }`}
                         >
                           {/* ID */}
-                          <td className="py-2.5 px-4">
+                          <td data-label="Case" className="py-2.5 px-4">
                             <TechnicalChip
                               value={inv.investigationId}
                               truncateLength={8}
@@ -283,17 +259,17 @@ export const HistoryPage: React.FC = () => {
                           </td>
 
                           {/* Service */}
-                          <td className="py-2.5 px-4 font-semibold text-[#E4E8EE] font-sans">
+                          <td data-label="Service" className="py-2.5 px-4 font-semibold text-ink font-sans">
                             {inv.serviceName}
                           </td>
 
                           {/* Environment */}
-                          <td className="py-2.5 px-4 text-[#A7B0BC] capitalize font-mono text-[11px]">
+                          <td data-label="Environment" className="py-2.5 px-4 text-secondary capitalize font-mono text-[11px]">
                             {inv.environment}
                           </td>
 
                           {/* Status / Verdict */}
-                          <td className="py-2.5 px-4">
+                          <td data-label="Verdict" className="py-2.5 px-4">
                             <VerdictBadge
                               verdict={inv.verdict}
                               size="sm"
@@ -301,15 +277,15 @@ export const HistoryPage: React.FC = () => {
                           </td>
 
                           {/* Commits / Errors */}
-                          <td className="py-2.5 px-4 text-[#B0B8C4] text-[11px]">
+                          <td data-label="Analyzed" className="py-2.5 px-4 text-secondary text-[11px]">
                             <span className="tabular-nums">{inv.commitsAnalyzed ?? '—'} commits</span>
-                            <span className="text-[#828D9E] block tabular-nums">{inv.errorsDetected ?? '—'} errors</span>
+                            <span className="text-muted block tabular-nums">{inv.errorsDetected ?? '—'} errors</span>
                           </td>
 
                           {/* Leading Root-Cause */}
-                          <td className="py-2.5 px-4 max-w-sm">
+                          <td data-label="Suspected cause" className="py-2.5 px-4 max-w-sm">
                             <p
-                              className="line-clamp-2 text-[#B0B8C4] font-sans text-xs leading-snug"
+                              className="line-clamp-2 text-secondary font-sans text-xs leading-snug"
                               title={cleanRootCause}
                             >
                               {cleanRootCause}
@@ -317,15 +293,15 @@ export const HistoryPage: React.FC = () => {
                           </td>
 
                           {/* Candidate Score */}
-                          <td className="py-2.5 px-4 font-mono text-xs">
+                          <td data-label="Heuristic score" className="py-2.5 px-4 font-mono text-xs">
                             {candidateScore !== undefined ? (
                               <span
                                 className={`font-bold text-xs block tabular-nums ${
                                   candidateScore >= 0.7
                                     ? 'text-[#4FA88A]'
                                     : candidateScore >= 0.4
-                                    ? 'text-[#7FA3C4]'
-                                    : 'text-[#6B7585]'
+                                    ? 'text-link'
+                                    : 'text-muted'
                                 }`}
                                 title={`Heuristic candidate score: ${formatConfidence(candidateScore)} (deterministic ranking metric S = T + O + A - C, not a statistical probability)`}
                               >
@@ -333,7 +309,7 @@ export const HistoryPage: React.FC = () => {
                               </span>
                             ) : (
                               <span
-                                className="text-[#6B7585] text-xs italic font-mono block"
+                                className="text-muted text-xs italic font-mono block"
                                 title={inv.verdict === 'INSUFFICIENT_EVIDENCE' ? 'Telemetry insufficient to compute candidate score' : 'No deterministic candidate score recorded'}
                               >
                                 Unscored
@@ -342,18 +318,18 @@ export const HistoryPage: React.FC = () => {
                           </td>
 
                           {/* Date */}
-                          <td className="py-2.5 px-4 text-[#6B7585] text-[11px] whitespace-nowrap" title={formatDate(updatedTime)}>
+                          <td data-label="Updated" className="py-2.5 px-4 text-muted text-[11px] whitespace-nowrap" title={formatDate(updatedTime)}>
                             <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-[#6B7585]" />
+                              <Clock className="w-3 h-3 text-muted" />
                               {formatDate(updatedTime)}
                             </span>
                           </td>
 
                           {/* Dossier Link */}
-                          <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                          <td data-label="Dossier" className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
                             <Link
                               to={`/investigations/${inv.investigationId}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A2129] hover:bg-[#222B35] text-xs font-mono text-[#7FA3C4] hover:text-[#E4E8EE] border border-[#2A323C] transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-raised hover:bg-[#222B35] text-xs font-mono text-link hover:text-ink border border-line transition-colors"
                               title="Open full investigation dossier"
                             >
                               <span>Dossier</span>
@@ -371,17 +347,17 @@ export const HistoryPage: React.FC = () => {
 
           {/* Selected Row Inspector Panel (Desktop 4 cols) */}
           {selectedItem && (
-            <div className="lg:col-span-4 p-4 rounded-lg border border-[#2A323C] bg-[#141A20] space-y-4">
+            <div className="lg:col-span-4 p-4 rounded-lg border border-line bg-surface space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#1F262E]">
                 <div className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-[#7FA3C4]" />
-                  <span className="text-xs font-mono font-semibold text-[#E4E8EE]">
+                  <Cpu className="w-4 h-4 text-link" />
+                  <span className="text-xs font-mono font-semibold text-ink">
                     Record Inspector
                   </span>
                 </div>
                 <button
                   onClick={() => setSelectedId(null)}
-                  className="text-[#6B7585] hover:text-[#E4E8EE] p-0.5 rounded"
+                  className="text-muted hover:text-ink p-0.5 rounded"
                   title="Close inspector"
                 >
                   <X className="w-4 h-4" />
@@ -390,33 +366,33 @@ export const HistoryPage: React.FC = () => {
 
               <div className="space-y-3 text-xs font-sans">
                 <div>
-                  <span className="text-[11px] font-mono text-[#6B7585] uppercase tracking-wider block mb-1">
+                  <span className="text-[11px] font-mono text-muted uppercase tracking-wider block mb-1">
                     Investigation ID
                   </span>
-                  <div className="font-mono text-xs text-[#E4E8EE] break-all bg-[#0C1014] p-2 rounded border border-[#1F262E]">
+                  <div className="font-mono text-xs text-ink break-all bg-canvas p-2 rounded border border-[#1F262E]">
                     {selectedItem.investigationId}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                  <div className="p-2 rounded bg-[#0C1014] border border-[#1F262E]">
-                    <span className="text-[10px] text-[#6B7585] block">Service</span>
-                    <span className="text-[#E4E8EE] font-semibold flex items-center gap-1 mt-0.5">
-                      <Server className="w-3 h-3 text-[#7FA3C4]" />
+                  <div className="p-2 rounded bg-canvas border border-[#1F262E]">
+                    <span className="text-[10px] text-muted block">Service</span>
+                    <span className="text-ink font-semibold flex items-center gap-1 mt-0.5">
+                      <Server className="w-3 h-3 text-link" />
                       {selectedItem.serviceName}
                     </span>
                   </div>
-                  <div className="p-2 rounded bg-[#0C1014] border border-[#1F262E]">
-                    <span className="text-[10px] text-[#6B7585] block">Environment</span>
-                    <span className="text-[#E4E8EE] capitalize flex items-center gap-1 mt-0.5">
-                      <Layers className="w-3 h-3 text-[#7FA3C4]" />
+                  <div className="p-2 rounded bg-canvas border border-[#1F262E]">
+                    <span className="text-[10px] text-muted block">Environment</span>
+                    <span className="text-ink capitalize flex items-center gap-1 mt-0.5">
+                      <Layers className="w-3 h-3 text-link" />
                       {selectedItem.environment}
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-mono text-[#6B7585] uppercase tracking-wider block mb-1">
+                  <span className="text-[11px] font-mono text-muted uppercase tracking-wider block mb-1">
                     Grounding Verdict
                   </span>
                   <div className="flex items-center gap-2">
@@ -431,10 +407,10 @@ export const HistoryPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-mono text-[#6B7585] uppercase tracking-wider block mb-1">
+                  <span className="text-[11px] font-mono text-muted uppercase tracking-wider block mb-1">
                     Suspected Root Cause
                   </span>
-                  <p className="text-xs text-[#A7B0BC] bg-[#0C1014] p-2.5 rounded border border-[#1F262E] leading-relaxed">
+                  <p className="text-xs text-secondary bg-canvas p-2.5 rounded border border-[#1F262E] leading-relaxed">
                     {selectedItem.primaryRootCause ||
                       selectedItem.report?.primarySuspectedRootCause ||
                       selectedItem.topHypothesis?.summary ||

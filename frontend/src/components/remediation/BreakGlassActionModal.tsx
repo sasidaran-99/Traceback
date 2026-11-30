@@ -166,8 +166,8 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
     FINALIZE: {
       title: 'Finalize Break-Glass Decision: KEEP_FROZEN',
       icon: Lock,
-      iconColor: 'text-[#7FA3C4]',
-      badgeColor: 'bg-[#3A6C96]/15 border-[#3A6C96]/30 text-[#7FA3C4]',
+      iconColor: 'text-link',
+      badgeColor: 'bg-[#3A6C96]/15 border-[#3A6C96]/30 text-link',
       submitText: 'Confirm & Finalize: KEEP FROZEN',
       submitBg: 'bg-[#3A6C96] hover:bg-[#457CAB]',
       placeholder: 'Enter optional execution notes / audit logging rationale...',
@@ -188,10 +188,10 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
     CANCEL: {
       title: 'Cancel Break-Glass Recovery Proposal',
       icon: MinusCircle,
-      iconColor: 'text-[#A7B0BC]',
-      badgeColor: 'bg-[#2A323C]/50 border-[#2A323C] text-[#A7B0BC]',
+      iconColor: 'text-secondary',
+      badgeColor: 'bg-[#2A323C]/50 border-line text-secondary',
       submitText: 'Confirm Proposal Cancellation',
-      submitBg: 'bg-[#2A323C] hover:bg-[#343E4B] text-[#E4E8EE]',
+      submitBg: 'bg-[#2A323C] hover:bg-[#343E4B] text-ink',
       placeholder: 'Explain why you are withdrawing this proposal (minimum 5 characters)...',
       label: 'Cancellation Reason (Required, min 5 chars)',
       minChars: 5,
@@ -201,17 +201,17 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
   const Icon = config.icon;
 
   return (
-    <Modal label="Review break-glass action" onClose={onClose} busy={isSubmitting}>
+    <Modal label={config.title} onClose={onClose} busy={isSubmitting}>
       <div className="bg-[#0E1216] border border-[#1F262E] w-full max-w-xl rounded-lg shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-xs">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#1F262E] bg-[#141A20]/60">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#1F262E] bg-surface/60">
           <div className="flex items-center gap-2.5">
             <div className={`p-1.5 rounded border ${config.badgeColor}`}>
               <Icon className={`w-4 h-4 ${config.iconColor}`} />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#E4E8EE]">{config.title}</h2>
-              <p className="text-[11px] text-[#A7B0BC] font-mono">
+              <h2 className="text-sm font-semibold text-ink">{config.title}</h2>
+              <p className="text-[11px] text-secondary font-mono">
                 Request ID: {request.id.substring(0, 8)}... | Operation: {request.operationId.substring(0, 8)}...
               </p>
             </div>
@@ -219,7 +219,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1 rounded text-[#6B7585] hover:text-[#E4E8EE] hover:bg-[#1A2129] transition-colors"
+            className="p-1 rounded text-muted hover:text-ink hover:bg-raised transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -229,22 +229,22 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
           {/* Critical Safety Notice for Finalize */}
           {actionType === 'FINALIZE' && (
-            <div className="p-3.5 rounded bg-[#141A20] border border-[#3A6C96]/40 space-y-2">
-              <div className="flex items-center gap-2 text-[#7FA3C4] font-semibold text-xs">
+            <div className="p-3.5 rounded bg-surface border border-[#3A6C96]/40 space-y-2">
+              <div className="flex items-center gap-2 text-link font-semibold text-xs">
                 <Shield className="w-4 h-4" />
                 <span>Critical Recovery & Safety Language</span>
               </div>
-              <p className="text-[#E4E8EE] leading-relaxed text-[11px] font-medium">
+              <p className="text-ink leading-relaxed text-[11px] font-medium">
                 Break-glass decision recorded. The repository ref remains frozen. No Git recovery was performed.
               </p>
               <div className="grid grid-cols-2 gap-2 pt-1 font-mono text-[10px]">
                 <div className="p-1.5 rounded bg-[#0A0D11] border border-[#1F262E]">
-                  <span className="text-[#6B7585] block">Git Recovery:</span>
+                  <span className="text-muted block">Git Recovery:</span>
                   <span className="text-[#C86A6A] font-bold">NO (Never Executed)</span>
                 </div>
                 <div className="p-1.5 rounded bg-[#0A0D11] border border-[#1F262E]">
-                  <span className="text-[#6B7585] block">Target Ref Status:</span>
-                  <span className="text-[#7FA3C4] font-bold">REMAINS FROZEN</span>
+                  <span className="text-muted block">Target Ref Status:</span>
+                  <span className="text-link font-bold">REMAINS FROZEN</span>
                 </div>
               </div>
             </div>
@@ -257,8 +257,8 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
                 <UserX className="w-4 h-4" />
                 <span>Anti-Self-Approval Restriction</span>
               </div>
-              <p className="text-[#A7B0BC] leading-relaxed text-[11px]">
-                You proposed this review as <strong className="text-[#E4E8EE]">{request.initiatorSubject}</strong>.
+              <p className="text-secondary leading-relaxed text-[11px]">
+                You proposed this review as <strong className="text-ink">{request.initiatorSubject}</strong>.
                 The backend dual-custody policy strictly prohibits an initiator from finalizing their own request.
               </p>
               <div className="pt-1 flex items-center gap-2">
@@ -269,7 +269,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
                 >
                   Switch to Bob Admin (BOB_ADMIN)
                 </button>
-                <span className="text-[10px] text-[#6B7585]">to approve as peer administrator</span>
+                <span className="text-[10px] text-muted">to approve as peer administrator</span>
               </div>
             </div>
           )}
@@ -281,10 +281,10 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
                 <UserX className="w-4 h-4" />
                 <span>Initiator Authorization Required</span>
               </div>
-              <p className="text-[#A7B0BC] leading-relaxed text-[11px]">
-                Only the proposal initiator (<strong className="text-[#E4E8EE]">{request.initiatorSubject}</strong>)
+              <p className="text-secondary leading-relaxed text-[11px]">
+                Only the proposal initiator (<strong className="text-ink">{request.initiatorSubject}</strong>)
                 can cancel this request. You are currently authenticated as{' '}
-                <strong className="text-[#E4E8EE]">{user?.subject || 'unknown'}</strong>.
+                <strong className="text-ink">{user?.subject || 'unknown'}</strong>.
               </p>
               <div className="pt-1 flex items-center gap-2">
                 <button
@@ -300,19 +300,19 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
 
           {/* Proposal Summary Details Box */}
           <div className="p-3 rounded bg-[#0A0D11] border border-[#1F262E] space-y-1.5 font-mono text-[11px]">
-            <div className="flex items-center justify-between text-[#6B7585]">
+            <div className="flex items-center justify-between text-muted">
               <span>Initiator:</span>
-              <span className="text-[#E4E8EE]">
+              <span className="text-ink">
                 {request.initiatorIssuer}:{request.initiatorSubject}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[#6B7585]">
+            <div className="flex items-center justify-between text-muted">
               <span>Target Git Ref:</span>
-              <span className="text-[#7FA3C4]">{request.targetRef}</span>
+              <span className="text-link">{request.targetRef}</span>
             </div>
-            <div className="flex items-center justify-between text-[#6B7585]">
+            <div className="flex items-center justify-between text-muted">
               <span>Proposal Rationale:</span>
-              <span className="text-[#A7B0BC] truncate max-w-[280px]" title={request.rationale}>
+              <span className="text-secondary truncate max-w-[280px]" title={request.rationale}>
                 {request.rationale}
               </span>
             </div>
@@ -321,10 +321,10 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
           {/* Notes or Reason Textarea */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="action-notes" className="block text-xs font-semibold text-[#E4E8EE]">
+              <label htmlFor="action-notes" className="block text-xs font-semibold text-ink">
                 {config.label}
               </label>
-              <span className="font-mono text-[10px] text-[#6B7585]">
+              <span className="font-mono text-[10px] text-muted">
                 {notesOrReason.length} / 2000 chars
               </span>
             </div>
@@ -336,7 +336,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
               rows={3}
               maxLength={2000}
               disabled={isSubmitting}
-              className="w-full px-3 py-2 rounded bg-[#141A20] border border-[#2A323C] focus:border-[#3A6C96] focus:outline-hidden text-[#E4E8EE] placeholder-[#6B7585] text-xs resize-y"
+              className="w-full px-3 py-2 rounded bg-surface border border-line focus:border-[#3A6C96] focus:outline-hidden text-ink placeholder-[#6B7585] text-xs resize-y"
             />
           </div>
 
@@ -357,7 +357,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3.5 py-1.5 rounded text-xs font-medium border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors"
+              className="px-3.5 py-1.5 rounded text-xs font-medium border border-line bg-surface hover:bg-raised text-secondary hover:text-ink transition-colors"
             >
               Close
             </button>

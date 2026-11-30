@@ -8,24 +8,34 @@ export default {
   theme: {
     extend: {
       colors: {
+        'canvas': 'rgb(var(--trace-canvas) / <alpha-value>)',
+        'surface': 'rgb(var(--trace-surface) / <alpha-value>)',
+        'raised': 'rgb(var(--trace-raised) / <alpha-value>)',
+        'line': 'rgb(var(--trace-line) / <alpha-value>)',
+        'ink': 'rgb(var(--trace-ink) / <alpha-value>)',
+        'secondary': 'rgb(var(--trace-secondary) / <alpha-value>)',
+        'muted': 'rgb(var(--trace-muted) / <alpha-value>)',
+        'signal': 'rgb(var(--trace-signal) / <alpha-value>)',
+        'link': 'rgb(var(--trace-link) / <alpha-value>)',
+
         // TraceBack 2.0 Neutral Graphite Design Tokens
-        'bg-app': '#0C1014',
+        'bg-app': 'rgb(var(--trace-canvas) / <alpha-value>)',
         'bg-sidebar': '#0E1216',
-        'bg-surface': '#141A20',
-        'bg-elevated': '#1A2129',
-        'bg-code': '#0C1014',
+        'bg-surface': 'rgb(var(--trace-surface) / <alpha-value>)',
+        'bg-elevated': 'rgb(var(--trace-raised) / <alpha-value>)',
+        'bg-code': 'rgb(var(--trace-canvas) / <alpha-value>)',
 
         'border-subtle': '#1F262E',
-        'border-default': '#2A323C',
+        'border-default': 'rgb(var(--trace-line) / <alpha-value>)',
         'border-strong': '#3D4856',
 
-        'text-primary': '#E4E8EE',
-        'text-secondary': '#A7B0BC',
-        'text-muted': '#6B7585',
+        'text-primary': 'rgb(var(--trace-ink) / <alpha-value>)',
+        'text-secondary': 'rgb(var(--trace-secondary) / <alpha-value>)',
+        'text-muted': 'rgb(var(--trace-muted) / <alpha-value>)',
         'text-disabled': '#434D5C',
 
         // Interaction tokens
-        'accent': '#7FA3C4',
+        'accent': 'rgb(var(--trace-link) / <alpha-value>)',
         'accent-primary': '#7FA3C4',
         'accent-primary-hover': '#457CAB',
         'accent-secondary': '#7FA3C4',
@@ -41,19 +51,19 @@ export default {
 
         // Mapped palettes for backward compatibility and clean forensic styling
         workbench: {
-          'bg-app': '#0C1014',
+          'bg-app': 'rgb(var(--trace-canvas) / <alpha-value>)',
           'bg-sidebar': '#0E1216',
-          'bg-surface': '#141A20',
-          'bg-elevated': '#1A2129',
-          'bg-code': '#0C1014',
+          'bg-surface': 'rgb(var(--trace-surface) / <alpha-value>)',
+          'bg-elevated': 'rgb(var(--trace-raised) / <alpha-value>)',
+          'bg-code': 'rgb(var(--trace-canvas) / <alpha-value>)',
           'border-subtle': '#1F262E',
-          'border-default': '#2A323C',
+          'border-default': 'rgb(var(--trace-line) / <alpha-value>)',
           'border-strong': '#3D4856',
         },
         forensic: {
-          'text-primary': '#E4E8EE',
-          'text-secondary': '#A7B0BC',
-          'text-muted': '#6B7585',
+          'text-primary': 'rgb(var(--trace-ink) / <alpha-value>)',
+          'text-secondary': 'rgb(var(--trace-secondary) / <alpha-value>)',
+          'text-muted': 'rgb(var(--trace-muted) / <alpha-value>)',
           'text-disabled': '#434D5C',
           'text-on-accent': '#0C1014',
           'accent-amber': '#7FA3C4',

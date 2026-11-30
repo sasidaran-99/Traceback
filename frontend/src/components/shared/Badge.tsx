@@ -16,13 +16,13 @@ export const Badge: React.FC<BadgeProps> = ({
   mono = false,
 }) => {
   const variantStyles = {
-    neutral: 'bg-[#141A20] text-[#A7B0BC] border-[#2A323C]',
-    blue: 'bg-[#141A20] text-[#7FA3C4] border-[#7FA3C4]/30',
-    green: 'bg-[#141A20] text-[#4FA88A] border-[#4FA88A]/30',
-    amber: 'bg-[#141A20] text-[#C9A24A] border-[#C9A24A]/30',
-    rose: 'bg-[#141A20] text-[#C86A6A] border-[#C86A6A]/30',
-    purple: 'bg-[#141A20] text-[#7FA3C4] border-[#2A323C]',
-    orange: 'bg-[#141A20] text-[#C9A24A] border-[#C9A24A]/30',
+    neutral: 'bg-surface text-secondary border-line',
+    blue: 'bg-surface text-link border-[#7FA3C4]/30',
+    green: 'bg-surface text-[#4FA88A] border-[#4FA88A]/30',
+    amber: 'bg-surface text-[#C9A24A] border-[#C9A24A]/30',
+    rose: 'bg-surface text-[#C86A6A] border-[#C86A6A]/30',
+    purple: 'bg-surface text-link border-line',
+    orange: 'bg-surface text-[#C9A24A] border-[#C9A24A]/30',
   };
 
   const sizeStyles = {

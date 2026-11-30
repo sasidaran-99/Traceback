@@ -188,7 +188,8 @@ describe('Phase 2.54.3 — Dynamic Contextual Inspector & Forensic Comparison (P
       expect(screen.getByText(/Heuristic Candidate Score/i)).toBeInTheDocument();
       expect(screen.getByText(/5 items/i)).toBeInTheDocument();
       expect(screen.getByText(/0 items/i)).toBeInTheDocument();
-      expect(screen.getByText(/SHA-256 Verified/i)).toBeInTheDocument();
+      expect(screen.getByText(/recorded SHA-256 checksum/i)).toBeInTheDocument();
+      expect(screen.queryByText(/SHA-256 Verified/i)).not.toBeInTheDocument();
     });
 
     it('displays evidence details when an evidence item is selected', () => {

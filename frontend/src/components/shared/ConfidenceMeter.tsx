@@ -24,31 +24,31 @@ export const ConfidenceMeter: React.FC<ConfidenceMeterProps> = ({
       return {
         text: 'text-[#7C8796]',
         bar: 'bg-[#6B7585]',
-        border: 'border-[#2A323C]',
+        border: 'border-line',
         label: 'Low / Inconclusive',
       };
     }
     if (p < 70) {
       return {
-        text: 'text-[#7FA3C4]',
+        text: 'text-link',
         bar: 'bg-[#7FA3C4]/70',
-        border: 'border-[#2A323C]',
+        border: 'border-line',
         label: 'Moderate',
       };
     }
     if (p < 90) {
       return {
-        text: 'text-[#7FA3C4]',
+        text: 'text-link',
         bar: 'bg-[#7FA3C4]',
-        border: 'border-[#2A323C]',
+        border: 'border-line',
         label: 'Strong',
       };
     }
     return {
       text: 'text-[#4FA88A]',
       bar: 'bg-[#4FA88A]',
-      border: 'border-[#2A323C]',
-      label: 'Verified / High',
+      border: 'border-line',
+      label: 'High ranking score',
     };
   };
 
@@ -73,7 +73,7 @@ export const ConfidenceMeter: React.FC<ConfidenceMeterProps> = ({
           {percent.toFixed(1)}%
         </span>
         {showLabel && (
-          <span className="text-[11px] text-[#A7B0BC] font-sans">
+          <span className="text-[11px] text-secondary font-sans">
             {config.label}
           </span>
         )}
@@ -81,7 +81,7 @@ export const ConfidenceMeter: React.FC<ConfidenceMeterProps> = ({
 
       {showBar && (
         <div
-          className={`w-full bg-[#1A2129] rounded-full overflow-hidden border border-[#1F262E] ${barHeights[size]}`}
+          className={`w-full bg-raised rounded-full overflow-hidden border border-[#1F262E] ${barHeights[size]}`}
           role="progressbar"
           aria-valuenow={percent}
           aria-valuemin={0}

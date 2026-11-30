@@ -1,3 +1,5 @@
+import { Modal } from '../components/shared/Modal';
+import { EvidenceRelationships } from '../components/evidence/EvidenceRelationships';
 import React, { useCallback, useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
@@ -34,7 +36,7 @@ import { Badge } from '../components/shared/Badge';
 import { formatDate } from '../utils/formatters';
 import { investigationApi } from '../api/investigationApi';
 import { useResource } from '../hooks/useResource';
-import { buildAuthoritativeInvestigations } from '../utils/verdictAggregation';
+import { buildAuthoritativeInvestigations, candidateScoreFor } from '../utils/verdictAggregation';
 
 export const InvestigationDetailPage: React.FC = () => {
   const { id = '' } = useParams<{ id: string }>();
@@ -52,7 +54,13 @@ const CaseFile = ({ id }: { id: string }) => {
   >('overview');
   const [remediationCount, setRemediationCount] = useState<number | null>(null);
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
+  const [previousSection, setPreviousSection] = useState<typeof activeTab>();
   const [selectedItem, setSelectedItem] = useState<InspectorSelection>(null);
+  const [focusedInspector, setFocusedInspector] = useState(false);
+  const inspect = (selection: InspectorSelection) => {
+    setSelectedItem(selection);
+    setFocusedInspector(typeof matchMedia === 'function' && matchMedia('(max-width: 1050px)').matches);
+  };
   const [copiedId, setCopiedId] = useState(false);
 
   // Tab Strip Scroll State & Refs
@@ -69,6 +77,8 @@ const CaseFile = ({ id }: { id: string }) => {
   };
 
   const handleSelectEvidence = (evidenceId: string) => {
+    if (activeTab !== 'evidence') setPreviousSection(activeTab);
+    setFocusedInspector(false);
     setSelectedEvidenceId(evidenceId);
     setActiveTab('evidence');
     const found = evidenceItems.find((e) => e.evidenceId === evidenceId);
@@ -98,13 +108,15 @@ const CaseFile = ({ id }: { id: string }) => {
   const researchFindings = research.data?.length ? research.data : (agentReport?.externalResearchFindings ?? []).map(item =>
     typeof item === 'string' ? { title: item, snippet: item } : item);
   const agentSteps = audit.data?.length ? audit.data : agentReport?.investigationSteps ?? [];
-  const isLoading = !agentReport && !deterministicInfo && (report.status === 'loading' || registry.status === 'loading');
+
   const notFound = registry.status === 'missing' && report.status === 'missing';
   const error = !agentReport && !deterministicInfo ? [registry.message, report.message].filter(Boolean).join(' · ') : '';
   const fetchAllData = () => { void registry.retry(); void report.retry(); };
   const hasFallback = activeTab === 'overview' && !!deterministicInfo || activeTab === 'claims' && claims.length > 0 ||
     activeTab === 'research' && researchFindings.length > 0 || activeTab === 'audit' && agentSteps.length > 0;
   const showSection = !section || !!section.data || hasFallback;
+  const hasArtifacts = [hypotheses, claims, evidenceItems, timelineEvents, researchFindings, agentSteps].some(items => items.length > 0);
+  const isLoading = !hasArtifacts && !agentReport && !deterministicInfo && (report.status === 'loading' || registry.status === 'loading');
   if (isLoading) {
     return (
       <div className="p-16 flex items-center justify-center font-sans">
@@ -113,7 +125,7 @@ const CaseFile = ({ id }: { id: string }) => {
     );
   }
 
-  if (error || (!agentReport && !deterministicInfo)) {
+  if (!agentReport && !deterministicInfo && !hasArtifacts) {
     return (
       <div className="p-8 max-w-2xl mx-auto space-y-4 text-center font-sans">
         <div className="p-5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300">
@@ -124,7 +136,7 @@ const CaseFile = ({ id }: { id: string }) => {
         <div className="flex justify-center gap-3">
           <button
             onClick={fetchAllData}
-            className="px-3.5 py-2 rounded-lg border border-[#2A323C] bg-[#141A20] text-xs font-mono text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors"
+            className="px-3.5 py-2 rounded-lg border border-line bg-surface text-xs font-mono text-secondary hover:text-ink transition-colors"
           >
             Retry Request
           </button>
@@ -161,12 +173,7 @@ const CaseFile = ({ id }: { id: string }) => {
     null;
 
   // Real candidate score from deterministic breakdown or top hypothesis (NO fabricated 0.95/0.75 fallbacks)
-  const candidateScore: number | undefined =
-    agentReport?.deterministicConfidenceBreakdown?.normalizedScore ??
-    breakdown?.normalizedScore ??
-    hypotheses[0]?.confidenceScore ??
-    deterministicInfo?.topHypothesis?.confidenceScore ??
-    undefined;
+  const candidateScore = candidateScoreFor(agentReport, deterministicInfo?.topHypothesis, hypotheses[0]);
 
   const getRootCauseBorderClass = (st: string) => {
     const norm = st.toUpperCase();
@@ -190,14 +197,24 @@ const CaseFile = ({ id }: { id: string }) => {
     { id: 'remediations', label: `Remediations (${remediationCount ?? '—'})`, icon: Wrench, count: remediationCount },
   ];
 
+  const inspector = (<ContextualInspector
+            selection={selectedItem}
+            verdict={verdict}
+            candidateScore={candidateScore}
+            supportingCount={supportingCount}
+            contradictoryCount={contradictoryCount}
+            onSelectEvidence={handleSelectEvidence}
+            onClearSelection={() => {setSelectedItem(null); setFocusedInspector(false);}}
+          />);
   return (
-    <div className="space-y-4 font-sans select-none">
+    <div className="case-workspace space-y-4 font-sans">
+      <header className="case-title"><div><p>Investigation dossier</p><h1>{service}</h1></div><StatusPill status={verdict} /></header>
       {/* Sticky Case File Context Strip (always visible while scrolling) */}
-      <div className="sticky top-0 z-10 bg-[#0E1216]/95 backdrop-blur-md border border-[#2A323C] p-3 rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+      <div className="sticky top-0 z-10 bg-[#0E1216]/95 backdrop-blur-md border border-line p-3 rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Breadcrumb nav */}
-          <div className="flex items-center gap-1.5 text-[#6B7585]">
-            <Link to="/history" className="hover:text-[#7FA3C4] transition-colors flex items-center gap-1">
+          <div className="flex items-center gap-1.5 text-muted">
+            <Link to="/history" className="hover:text-link transition-colors flex items-center gap-1">
               <FolderOpen className="w-3.5 h-3.5" />
               <span>Investigations</span>
             </Link>
@@ -205,12 +222,12 @@ const CaseFile = ({ id }: { id: string }) => {
           </div>
 
           {/* ID chip with copy button */}
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#141A20] border border-[#1F262E] text-[#A7B0BC]">
-            <span className="text-[#6B7585]">ID:</span>
-            <span className="text-[#E4E8EE]">{invId}</span>
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface border border-[#1F262E] text-secondary">
+            <span className="text-muted">ID:</span>
+            <span className="text-ink">{invId}</span>
             <button
               onClick={() => copyId(invId)}
-              className="ml-0.5 text-[#6B7585] hover:text-[#E4E8EE] focus:outline-none"
+              className="ml-0.5 text-muted hover:text-ink focus:outline-none"
               title="Copy Investigation ID"
             >
               {copiedId ? <Check className="w-3 h-3 text-[#4FA88A]" /> : <Copy className="w-3 h-3" />}
@@ -218,13 +235,13 @@ const CaseFile = ({ id }: { id: string }) => {
           </div>
 
           {/* Service & Environment */}
-          <div className="flex items-center gap-1 text-[#E4E8EE] px-2 py-0.5 rounded bg-[#1A2129] border border-[#1F262E]">
-            <Server className="w-3 h-3 text-[#7FA3C4]" />
+          <div className="flex items-center gap-1 text-ink px-2 py-0.5 rounded bg-raised border border-[#1F262E]">
+            <Server className="w-3 h-3 text-link" />
             <span className="font-semibold">{service}</span>
           </div>
 
-          <div className="flex items-center gap-1 text-[#A7B0BC] px-2 py-0.5 rounded bg-[#1A2129] border border-[#1F262E]">
-            <Layers className="w-3 h-3 text-[#6B7585]" />
+          <div className="flex items-center gap-1 text-secondary px-2 py-0.5 rounded bg-raised border border-[#1F262E]">
+            <Layers className="w-3 h-3 text-muted" />
             <span className="capitalize">{env}</span>
           </div>
 
@@ -239,28 +256,28 @@ const CaseFile = ({ id }: { id: string }) => {
         <div className="flex items-center gap-2.5">
           {isFallback && (
             <span
-              className="text-[10px] px-2 py-0.5 rounded bg-[#1A2129] text-[#C9A24A] border border-[#2A323C] font-semibold"
+              className="text-[10px] px-2 py-0.5 rounded bg-raised text-[#C9A24A] border border-line font-semibold"
               title="Generated using deterministic rules because Bifrost AI Gateway was offline or unconfigured"
             >
               DETERMINISTIC FALLBACK
             </span>
           )}
-          <StatusPill status={verdict} size="sm" />
+
           {candidateScore !== undefined ? (
             <span
-              className="text-xs text-[#7FA3C4] font-bold tabular-nums flex items-center gap-1"
+              className="text-xs text-link font-bold tabular-nums flex items-center gap-1"
               title="Deterministic ranking score based on heuristic formula (S = T + O + A - C, not a statistical probability)"
             >
-              <span className="text-[10px] text-[#6B7585] uppercase font-normal">Candidate Score:</span>
+              <span className="text-[10px] text-muted uppercase font-normal">Candidate Score:</span>
               <span>{(candidateScore * 100).toFixed(0)}%</span>
             </span>
           ) : (
             <span
-              className="text-xs text-[#6B7585] font-mono flex items-center gap-1 px-2 py-0.5 rounded bg-[#141A20] border border-[#1F262E]"
+              className="text-xs text-muted font-mono flex items-center gap-1 px-2 py-0.5 rounded bg-surface border border-[#1F262E]"
               title={verdict === 'INSUFFICIENT_EVIDENCE' ? 'Telemetry is insufficient to score candidate correlation' : 'No deterministic candidate score recorded'}
             >
-              <span className="text-[10px] text-[#6B7585] uppercase font-normal">Candidate Score:</span>
-              <span className="text-[#A7B0BC] italic">
+              <span className="text-[10px] text-muted uppercase font-normal">Candidate Score:</span>
+              <span className="text-secondary italic">
                 {verdict === 'INSUFFICIENT_EVIDENCE' ? 'Telemetry Insufficient' : 'Unscored'}
               </span>
             </span>
@@ -272,8 +289,8 @@ const CaseFile = ({ id }: { id: string }) => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* ================= ZONE 1: Section Index (Left 2 cols) ================= */}
         <div className="lg:col-span-2 space-y-3">
-          <div className="rounded-lg border border-[#2A323C] bg-[#141A20] p-2 space-y-1">
-            <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[#6B7585] font-semibold border-b border-[#1F262E]">
+          <div className="rounded-lg border border-line bg-surface p-2 space-y-1">
+            <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-muted font-semibold border-b border-[#1F262E]">
               Case Sections
             </div>
 
@@ -309,12 +326,12 @@ const CaseFile = ({ id }: { id: string }) => {
                     onClick={() => setActiveTab(tab.id as typeof activeTab)}
                     className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-xs font-mono transition-all text-left whitespace-nowrap lg:whitespace-normal shrink-0 ${
                       isActive
-                        ? 'bg-[#1A2129] text-[#E4E8EE] border-l-2 border-[#7FA3C4] font-semibold shadow-xs'
-                        : 'text-[#A7B0BC] hover:text-[#E4E8EE] hover:bg-[#1A2129]/60'
+                        ? 'bg-raised text-ink border-l-2 border-[#7FA3C4] font-semibold shadow-xs'
+                        : 'text-secondary hover:text-ink hover:bg-raised/60'
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#7FA3C4]' : 'text-[#6B7585]'}`} />
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-link' : 'text-muted'}`} />
                       <span className="truncate">{tab.label}</span>
                     </div>
                   </button>
@@ -323,68 +340,49 @@ const CaseFile = ({ id }: { id: string }) => {
             </div>
           </div>
 
-          {/* Quick Case File Profile Card */}
-          <div className="p-3 rounded-lg border border-[#1F262E] bg-[#141A20] space-y-2 text-[11px] font-mono text-[#6B7585] hidden lg:block">
-            <div className="text-[10px] uppercase tracking-wider text-[#A7B0BC] font-semibold">
-              Registry File
-            </div>
-            <div className="space-y-1 pt-1 border-t border-[#1F262E]">
-              <div className="flex justify-between">
-                <span>Opened:</span>
-                <span className="text-[#A7B0BC]">{formatDate(createdAt)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Evidence:</span>
-                <span className="text-[#A7B0BC]">{evidence.data?.length ?? '—'} registered</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Claims:</span>
-                <span className="text-[#A7B0BC]">{claimsResource.data || claims.length ? claims.length : '—'} recorded</span>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* ================= ZONE 2: Main Reading & Analysis Area (Center 7 cols) ================= */}
         <div className="lg:col-span-7 space-y-5">
           {/* Executive Case Summary & Primary Root Cause */}
-          <div className="p-4 rounded-lg border border-[#2A323C] bg-[#141A20] space-y-3.5">
+          <div className="p-4 rounded-lg border border-line bg-surface space-y-3.5">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#6B7585] font-semibold flex items-center gap-1.5">
-                  <Cpu className="w-3.5 h-3.5 text-[#7FA3C4]" />
+                <span className="text-[11px] font-mono uppercase tracking-wider text-muted font-semibold flex items-center gap-1.5">
+                  <Cpu className="w-3.5 h-3.5 text-link" />
                   Executive Diagnostic Summary
                 </span>
-                <span className="text-[10px] font-mono text-[#6B7585]">
+                <span className="text-[10px] font-mono text-muted">
                   {formatDate(createdAt)}
                 </span>
               </div>
-              <p className="text-sm text-[#E4E8EE] font-sans leading-relaxed">
+              <p className="text-sm text-ink font-sans leading-relaxed">
                 {summary || 'Forensic investigation completed with deterministic correlation analysis.'}
               </p>
             </div>
 
             {primarySuspect && (
-              <div className={`p-3.5 rounded-lg border-l-[3px] ${getRootCauseBorderClass(verdict)} border-t border-r border-b border-[#1F262E] bg-[#0C1014] space-y-1`}>
-                <span className="text-xs font-mono uppercase tracking-wider text-[#E4E8EE] font-bold block">
+              <div className={`p-3.5 rounded-lg border-l-[3px] ${getRootCauseBorderClass(verdict)} border-t border-r border-b border-[#1F262E] bg-canvas space-y-1`}>
+                <span className="text-xs font-mono uppercase tracking-wider text-ink font-bold block">
                   Primary Suspected Root Cause
                 </span>
-                <p className="text-xs font-mono text-[#A7B0BC] leading-relaxed">
+                <p className="text-xs font-mono text-secondary leading-relaxed">
                   {primarySuspect}
                 </p>
               </div>
             )}
 
             {isSuspiciousLowEvidence && (
-              <div className="p-3 rounded-lg border-l-[3px] border-l-[#C9A24A] border border-[#1F262E] bg-[#0C1014] text-xs text-[#A7B0BC] flex items-start gap-2">
+              <div className="p-3 rounded-lg border-l-[3px] border-l-[#C9A24A] border border-[#1F262E] bg-canvas text-xs text-secondary flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-[#C9A24A] shrink-0 mt-0.5" />
                 <p className="leading-relaxed font-sans text-xs">
-                  <strong className="font-semibold text-[#E4E8EE]">Review Advisory:</strong> Investigation status is CONFIRMED with zero registered supporting evidence records. Verify telemetry pipeline ingestion.
+                  <strong className="font-semibold text-ink">Review Advisory:</strong> Investigation status is CONFIRMED with zero registered supporting evidence records. Verify telemetry pipeline ingestion.
                 </p>
               </div>
             )}
           </div>
 
+          {selectedItem && <a className="inspector-jump" href="#case-inspector">Inspect selected record ↓</a>}
           {registry.message && <div role="status" className="resource-note">Registry record {registry.status}. <button onClick={registry.retry}>Retry registry</button></div>}
           {section?.message && <div role="status" className="resource-note">{activeTab === 'overview' ? 'Agent report' : activeTab} {section.status}. {section.message} <button onClick={section.retry}>Retry section</button></div>}
           {section?.status === 'loading' && <LoadingSpinner label="Loading section…" />}
@@ -418,7 +416,7 @@ const CaseFile = ({ id }: { id: string }) => {
                 <HypothesesList
                   hypotheses={hypotheses}
                   onSelectEvidence={handleSelectEvidence}
-                  onInspectHypothesis={(h) => setSelectedItem({ type: 'hypothesis', item: h })}
+                  onInspectHypothesis={(h) => inspect({ type: 'hypothesis', item: h })}
                 />
                 {(hypotheses[0]?.confidenceBreakdown || agentReport?.deterministicConfidenceBreakdown) && (
                   <ConfidenceBreakdownView
@@ -438,7 +436,7 @@ const CaseFile = ({ id }: { id: string }) => {
                 <ClaimValidationTable
                   claims={claims}
                   onSelectEvidence={handleSelectEvidence}
-                  onInspectClaim={(c) => setSelectedItem({ type: 'claim', item: c })}
+                  onInspectClaim={(c) => inspect({ type: 'claim', item: c })}
                 />
               </div>
             )}
@@ -446,6 +444,8 @@ const CaseFile = ({ id }: { id: string }) => {
             {/* Tab 4: Evidence Explorer */}
             {activeTab === 'evidence' && (
               <div className="space-y-5">
+                 {previousSection && <button className="back-link" onClick={() => { setActiveTab(previousSection); setPreviousSection(undefined); }}>← Return to {previousSection}</button>}
+                <EvidenceRelationships claims={claims} hypotheses={hypotheses} evidence={evidenceItems} onSelect={handleSelectEvidence} />
                 <EvidenceExplorer
                   evidenceItems={evidenceItems}
                   initialSearchTerm=""
@@ -455,7 +455,7 @@ const CaseFile = ({ id }: { id: string }) => {
                     setSelectedItem(null);
                   }}
                   preserveInventory={true}
-                  onInspectEvidence={(e) => setSelectedItem({ type: 'evidence', item: e })}
+                  onInspectEvidence={(e) => inspect({ type: 'evidence', item: e })}
                 />
               </div>
             )}
@@ -466,7 +466,7 @@ const CaseFile = ({ id }: { id: string }) => {
                 <ChronologicalTimeline
                   events={timelineEvents}
                   onSelectEvidence={handleSelectEvidence}
-                  onInspectTimelineEvent={(evt) => setSelectedItem({ type: 'timeline', item: evt })}
+                  onInspectTimelineEvent={(evt) => inspect({ type: 'timeline', item: evt })}
                 />
               </div>
             )}
@@ -501,16 +501,30 @@ const CaseFile = ({ id }: { id: string }) => {
         </div>
 
         {/* ================= ZONE 3: Contextual Inspector (Right 3 cols) ================= */}
-        <div className="lg:col-span-3 space-y-4 lg:sticky lg:top-16">
-          <ContextualInspector
-            selection={selectedItem}
-            verdict={verdict}
-            candidateScore={candidateScore}
-            supportingCount={supportingCount}
-            contradictoryCount={contradictoryCount}
-            onSelectEvidence={handleSelectEvidence}
-            onClearSelection={() => setSelectedItem(null)}
-          />
+        <div id="case-inspector" className="case-inspector lg:col-span-3 space-y-4 lg:sticky lg:top-16">
+          {selectedItem && <a className="inspector-jump" href="#case-panel">↑ Return to records</a>}
+          {focusedInspector && selectedItem ? <Modal label="Record inspector" onClose={() => setFocusedInspector(false)}>
+            <div className="focused-inspector"><button className="back-link" onClick={() => setFocusedInspector(false)}>Return to records</button>{inspector}</div>
+          </Modal> : inspector}
+          <div className="p-3 rounded-lg border border-[#1F262E] bg-surface space-y-2 text-[11px] font-mono text-muted ">
+            <div className="text-[10px] uppercase tracking-wider text-secondary font-semibold">
+              Registry File
+            </div>
+            <div className="space-y-1 pt-1 border-t border-[#1F262E]">
+              <div className="flex justify-between">
+                <span>Opened:</span>
+                <span className="text-secondary">{formatDate(createdAt)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Evidence:</span>
+                <span className="text-secondary">{evidence.data?.length ?? '—'} registered</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Claims:</span>
+                <span className="text-secondary">{claimsResource.data || claims.length ? claims.length : '—'} recorded</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

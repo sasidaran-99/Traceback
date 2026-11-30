@@ -51,6 +51,14 @@ export const NewInvestigationPage: React.FC = () => {
 
   // Execution & Error State
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const started = Date.now();
+    setElapsed(0);
+    const timer = setInterval(() => setElapsed(Math.floor((Date.now()-started)/1000)), 1000);
+    return () => clearInterval(timer);
+  }, [isSubmitting]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [repoPathTouched, setRepoPathTouched] = useState(false);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
@@ -179,44 +187,42 @@ export const NewInvestigationPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 font-sans">
+    <div className="launch-workspace max-w-7xl mx-auto space-y-6 font-sans">
       {/* Top Header & Breadcrumb */}
       <div className="space-y-2">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-mono text-[#828D9E]">
-          <Link to="/dashboard" className="hover:text-[#7FA3C4] transition-colors">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-mono text-muted">
+          <Link to="/dashboard" className="hover:text-link transition-colors">
             Platform
           </Link>
           <ChevronRight className="w-3 h-3 text-[#434D5C]" />
-          <Link to="/history" className="hover:text-[#7FA3C4] transition-colors">
+          <Link to="/history" className="hover:text-link transition-colors">
             Investigations
           </Link>
           <ChevronRight className="w-3 h-3 text-[#434D5C]" />
-          <span className="text-[#E4E8EE] font-medium">New Investigation</span>
+          <span className="text-ink font-medium">New Investigation</span>
         </nav>
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-mono font-bold text-[#E4E8EE] tracking-tight flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#7FA3C4]" />
-              <span>New Investigation</span>
-              <span className="text-xs font-normal text-[#B0B8C4] font-mono px-2 py-0.5 rounded bg-[#1A2129] border border-[#2A323C]">
-                Launch Failure Investigation
-              </span>
+            <h1 className="text-xl font-mono font-bold text-ink tracking-tight flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-link" />
+              <span>Launch Failure Investigation</span>
+
             </h1>
-            <p className="text-xs text-[#B0B8C4] mt-0.5 font-sans">
+            <p className="text-xs text-secondary mt-0.5 font-sans">
               Provide the failure details and repository context to begin a structured investigation.
             </p>
           </div>
 
           {/* Workflow Mode Switcher */}
-          <div className="flex items-center p-1 rounded-lg bg-[#0E1216] border border-[#2A323C] font-mono text-xs">
+          <div className="flex items-center p-1 rounded-lg bg-[#0E1216] border border-line font-mono text-xs">
             <button
               type="button"
               onClick={() => setWorkflow('new')}
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 workflow === 'new'
-                  ? 'bg-[#1A2129] text-[#E4E8EE] border border-[#7FA3C4]/50 font-medium shadow-xs'
-                  : 'text-[#828D9E] hover:text-[#E4E8EE]'
+                  ? 'bg-raised text-ink border border-[#7FA3C4]/50 font-medium shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <span className="sr-only">Workflow A: New Analysis</span>
@@ -227,8 +233,8 @@ export const NewInvestigationPage: React.FC = () => {
               onClick={() => setWorkflow('existing')}
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 workflow === 'existing'
-                  ? 'bg-[#1A2129] text-[#E4E8EE] border border-[#7FA3C4]/50 font-medium shadow-xs'
-                  : 'text-[#828D9E] hover:text-[#E4E8EE]'
+                  ? 'bg-raised text-ink border border-[#7FA3C4]/50 font-medium shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <span className="sr-only">Workflow B: Existing ID</span>
@@ -240,7 +246,7 @@ export const NewInvestigationPage: React.FC = () => {
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="p-4 rounded-xl border border-[#C86A6A]/40 bg-[#141A20] text-xs text-[#C86A6A] flex items-start gap-3 border-l-[3px] border-l-[#C86A6A] shadow-xs">
+        <div className="p-4 rounded-xl border border-[#C86A6A]/40 bg-surface text-xs text-[#C86A6A] flex items-start gap-3 border-l-[3px] border-l-[#C86A6A] shadow-xs">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <strong className="font-semibold block font-mono">Submission Error:</strong>
@@ -283,27 +289,27 @@ export const NewInvestigationPage: React.FC = () => {
           <form onSubmit={handleSubmit} noValidate className="space-y-6">
             {workflow === 'existing' ? (
               /* Workflow B: Existing Investigation ID */
-              <div className="rounded-xl border border-[#2A323C] bg-[#141A20] p-6 space-y-4 shadow-xs">
+              <div className="rounded-xl border border-line bg-surface p-6 space-y-4 shadow-xs">
                 <div className="flex items-center gap-2 pb-3 border-b border-[#1F262E]">
-                  <Terminal className="w-4 h-4 text-[#7FA3C4]" />
-                  <h2 className="text-sm font-mono font-bold text-[#E4E8EE]">
+                  <Terminal className="w-4 h-4 text-link" />
+                  <h2 className="text-sm font-mono font-bold text-ink">
                     Re-Analyze Existing Investigation
                   </h2>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-medium text-[#E4E8EE]">
+                  <label className="block text-xs font-mono font-medium text-ink">
                     Existing Investigation ID (UUID) <span className="text-[#C86A6A]">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    value={existingId}
+                    aria-label="Existing investigation ID" value={existingId}
                     onChange={(e) => setExistingId(e.target.value)}
                     placeholder="e.g. 3ef41c49-ac62-467e-ac8f-eddd3581e154"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#2A323C] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#828D9E] focus:outline-none focus:border-[#7FA3C4] transition-colors"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none focus:border-[#7FA3C4] transition-colors"
                   />
-                  <p className="text-[11px] text-[#828D9E] font-sans">
+                  <p className="text-[11px] text-muted font-sans">
                     Dispatches the autonomous AI agent on an existing deterministic investigation record to synthesize new hypotheses and claims.
                   </p>
                 </div>
@@ -312,40 +318,120 @@ export const NewInvestigationPage: React.FC = () => {
               /* Workflow A: Full Investigation Setup */
               <>
                 {/* 1. Target Repository (Prominent Anchor) */}
-                <div className="rounded-xl border-2 border-[#3D4856] bg-[#141A20] p-6 space-y-4 shadow-sm">
+                <div className="rounded-xl border-2 border-[#3D4856] bg-surface p-6 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between pb-3 border-b border-[#1F262E]">
                     <div className="flex items-center gap-2">
-                      <FolderOpen className="w-4 h-4 text-[#7FA3C4]" />
-                      <h2 className="text-sm font-mono font-bold text-[#E4E8EE]">
+                      <FolderOpen className="w-4 h-4 text-link" />
+                      <h2 className="text-sm font-mono font-bold text-ink">
                         1. Target Repository <span className="text-[#C86A6A]">*</span>
                       </h2>
                     </div>
                     <span className="text-[10px] font-mono text-[#4FA88A] bg-[#4FA88A]/10 border border-[#4FA88A]/30 px-2 py-0.5 rounded">
-                      Grounding Anchor
+                      Server path
                     </span>
                   </div>
 
+                  {/* Mode Selector Toggle with High-Visibility Cards */}
+                  <div className="space-y-2">
+                    <label className="block text-xs font-mono font-medium text-ink">
+                      Investigation Mode <span className="text-[#C86A6A]">*</span>
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        aria-pressed={investigationMode === 'RUNTIME_FAILURE'} onClick={() => setInvestigationMode('RUNTIME_FAILURE')}
+                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
+                          investigationMode === 'RUNTIME_FAILURE'
+                            ? 'border-[#7FA3C4] bg-raised text-ink ring-1 ring-[#7FA3C4]/40 shadow-sm'
+                            : 'border-line bg-[#0E1216] text-secondary hover:border-[#3D4856]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="font-mono text-xs font-bold flex items-center gap-2 text-ink">
+                            <Terminal className="w-4 h-4 text-link shrink-0" />
+                            Runtime Failure
+                          </span>
+                          <span
+                            className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                              investigationMode === 'RUNTIME_FAILURE'
+                                ? 'bg-[#7FA3C4]/20 text-link border-[#7FA3C4]/40 font-bold'
+                                : 'bg-raised text-muted border-line'
+                            }`}
+                          >
+                            Telemetry Required
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-muted font-sans leading-snug">
+                          Correlate runtime error logs, exception stack traces, and commits to determine root cause.
+                        </p>
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-pressed={investigationMode === 'WORKING_TREE_FORENSICS'} onClick={() => setInvestigationMode('WORKING_TREE_FORENSICS')}
+                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
+                          investigationMode === 'WORKING_TREE_FORENSICS'
+                            ? 'border-[#7FA3C4] bg-raised text-ink ring-1 ring-[#7FA3C4]/40 shadow-sm'
+                            : 'border-line bg-[#0E1216] text-secondary hover:border-[#3D4856]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="font-mono text-xs font-bold flex items-center gap-2 text-ink">
+                            <GitBranch className="w-4 h-4 text-link shrink-0" />
+                            Working-Tree Forensics
+                          </span>
+                          <span
+                            className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                              investigationMode === 'WORKING_TREE_FORENSICS'
+                                ? 'bg-[#7FA3C4]/20 text-link border-[#7FA3C4]/40 font-bold'
+                                : 'bg-raised text-muted border-line'
+                            }`}
+                          >
+                            Logs Optional
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-muted font-sans leading-snug">
+                          Investigate uncommitted repository modifications, missing tracked files, and directory anomalies without logs.
+                        </p>
+                      </button>
+                    </div>
+
+                    {investigationMode === 'WORKING_TREE_FORENSICS' && (
+                      <div className="p-3.5 rounded-lg border border-line border-l-[3px] border-l-[#7FA3C4] bg-surface text-xs text-secondary flex items-start gap-2.5 mt-2">
+                        <Info className="w-4 h-4 text-link shrink-0 mt-0.5" />
+                        <div>
+                          <strong className="font-semibold block font-mono text-[11px] text-ink">
+                            Working-Tree Forensics Mode Active
+                          </strong>
+                          <span className="text-[11px] text-muted font-sans">
+                            Application logs and stack traces are optional. TraceBack will inspect the working tree and compare local disk state against Git HEAD to detect missing tracked files, unstaged modifications, and directory anomalies.
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono font-medium text-[#E4E8EE] flex items-center justify-between">
+                    <label className="block text-xs font-mono font-medium text-ink flex items-center justify-between">
                       <span>Local Git Repository Path</span>
-                      <span className="text-[11px] text-[#828D9E] font-sans font-normal">
+                      <span className="text-[11px] text-muted font-sans font-normal">
                         Absolute filesystem path on the machine running Spring Boot
                       </span>
                     </label>
                     <div className="relative">
                       <input
                         type="text"
-                        value={repositoryPath}
+                        aria-label="Local Git Repository Path" value={repositoryPath}
                         onChange={(e) => setRepositoryPath(e.target.value)}
                         onBlur={() => setRepoPathTouched(true)}
                         placeholder="e.g. C:/Users/developer/projects/TraceBack or /workspace/TraceBack"
                         className={`w-full pl-9 pr-3.5 py-2.5 rounded-lg border ${
                           showRepoPathError
                             ? 'border-[#C86A6A] focus:border-[#C86A6A]'
-                            : 'border-[#2A323C] focus:border-[#7FA3C4]'
-                        } bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#828D9E] focus:outline-none transition-colors`}
+                            : 'border-line focus:border-[#7FA3C4]'
+                        } bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none transition-colors`}
                       />
-                      <FolderOpen className="w-4 h-4 text-[#7FA3C4] absolute left-3 top-3" />
+                      <FolderOpen className="w-4 h-4 text-link absolute left-3 top-3" />
                     </div>
 
                     {showRepoPathError && (
@@ -355,22 +441,22 @@ export const NewInvestigationPage: React.FC = () => {
                       </p>
                     )}
 
-                    <p className="text-[11px] text-[#828D9E] font-sans">
-                      Must contain a valid <code className="text-[#B0B8C4] font-mono">.git</code> folder. Commits and file trees are inspected directly.
+                    <p className="text-[11px] text-muted font-sans">
+                      Must contain a valid <code className="text-secondary font-mono">.git</code> folder. Commits and file trees are inspected directly.
                     </p>
                   </div>
                 </div>
 
                 {/* 2. Failure Details & Telemetry */}
-                <div className="rounded-xl border border-[#2A323C] bg-[#141A20] p-6 space-y-5 shadow-xs">
+                <div className="rounded-xl border border-line bg-surface p-6 space-y-5 shadow-xs">
                   <div className="flex items-center justify-between pb-3 border-b border-[#1F262E]">
                     <div className="flex items-center gap-2">
-                      <Terminal className="w-4 h-4 text-[#7FA3C4]" />
-                      <h2 className="text-sm font-mono font-bold text-[#E4E8EE]">
+                      <Terminal className="w-4 h-4 text-link" />
+                      <h2 className="text-sm font-mono font-bold text-ink">
                         2. Failure Telemetry &amp; Service Scope
                       </h2>
                     </div>
-                    <span className="text-[10px] font-mono text-[#828D9E]">
+                    <span className="text-[10px] font-mono text-muted">
                       Primary Diagnostic Focus
                     </span>
                   </div>
@@ -378,120 +464,40 @@ export const NewInvestigationPage: React.FC = () => {
                   {/* Service & Environment Inputs with Autocomplete */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-mono font-medium text-[#E4E8EE]">
+                      <label className="block text-xs font-mono font-medium text-ink">
                         Service Name
                       </label>
                       <div className="relative">
                         <input
                           type="text"
                           list="service-options"
-                          value={serviceName}
+                          aria-label="Service name" value={serviceName}
                           onChange={(e) => setServiceName(e.target.value)}
                           placeholder="e.g. order-service"
-                          className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#2A323C] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#828D9E] focus:outline-none focus:border-[#7FA3C4] transition-colors"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-line bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none focus:border-[#7FA3C4] transition-colors"
                         />
-                        <Server className="w-3.5 h-3.5 text-[#828D9E] absolute left-3 top-3" />
+                        <Server className="w-3.5 h-3.5 text-muted absolute left-3 top-3" />
                       </div>
-                      <span className="text-[10px] text-[#828D9E]">Type or select an existing service (defaults to order-service)</span>
+                      <span className="text-[10px] text-muted">Type or select an existing service (defaults to order-service)</span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-mono font-medium text-[#E4E8EE]">
+                      <label className="block text-xs font-mono font-medium text-ink">
                         Environment
                       </label>
                       <div className="relative">
                         <input
                           type="text"
                           list="env-options"
-                          value={environment}
+                          aria-label="Environment" value={environment}
                           onChange={(e) => setEnvironment(e.target.value)}
                           placeholder="e.g. production"
-                          className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#2A323C] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#828D9E] focus:outline-none focus:border-[#7FA3C4] transition-colors"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-line bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none focus:border-[#7FA3C4] transition-colors"
                         />
-                        <Layers className="w-3.5 h-3.5 text-[#828D9E] absolute left-3 top-3" />
+                        <Layers className="w-3.5 h-3.5 text-muted absolute left-3 top-3" />
                       </div>
-                      <span className="text-[10px] text-[#828D9E]">Target deployment environment (defaults to production)</span>
+                      <span className="text-[10px] text-muted">Target deployment environment (defaults to production)</span>
                     </div>
-                  </div>
-
-                  {/* Mode Selector Toggle with High-Visibility Cards */}
-                  <div className="space-y-2">
-                    <label className="block text-xs font-mono font-medium text-[#E4E8EE]">
-                      Investigation Mode <span className="text-[#C86A6A]">*</span>
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setInvestigationMode('RUNTIME_FAILURE')}
-                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
-                          investigationMode === 'RUNTIME_FAILURE'
-                            ? 'border-[#7FA3C4] bg-[#1A2129] text-[#E4E8EE] ring-1 ring-[#7FA3C4]/40 shadow-sm'
-                            : 'border-[#2A323C] bg-[#0E1216] text-[#B0B8C4] hover:border-[#3D4856]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="font-mono text-xs font-bold flex items-center gap-2 text-[#E4E8EE]">
-                            <Terminal className="w-4 h-4 text-[#7FA3C4] shrink-0" />
-                            Runtime Failure
-                          </span>
-                          <span
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
-                              investigationMode === 'RUNTIME_FAILURE'
-                                ? 'bg-[#7FA3C4]/20 text-[#7FA3C4] border-[#7FA3C4]/40 font-bold'
-                                : 'bg-[#1A2129] text-[#828D9E] border-[#2A323C]'
-                            }`}
-                          >
-                            Telemetry Required
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#828D9E] font-sans leading-snug">
-                          Correlate runtime error logs, exception stack traces, and commits to determine root cause.
-                        </p>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setInvestigationMode('WORKING_TREE_FORENSICS')}
-                        className={`p-4 rounded-xl text-left border-2 transition-all cursor-pointer ${
-                          investigationMode === 'WORKING_TREE_FORENSICS'
-                            ? 'border-[#7FA3C4] bg-[#1A2129] text-[#E4E8EE] ring-1 ring-[#7FA3C4]/40 shadow-sm'
-                            : 'border-[#2A323C] bg-[#0E1216] text-[#B0B8C4] hover:border-[#3D4856]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="font-mono text-xs font-bold flex items-center gap-2 text-[#E4E8EE]">
-                            <GitBranch className="w-4 h-4 text-[#7FA3C4] shrink-0" />
-                            Working-Tree Forensics
-                          </span>
-                          <span
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
-                              investigationMode === 'WORKING_TREE_FORENSICS'
-                                ? 'bg-[#7FA3C4]/20 text-[#7FA3C4] border-[#7FA3C4]/40 font-bold'
-                                : 'bg-[#1A2129] text-[#828D9E] border-[#2A323C]'
-                            }`}
-                          >
-                            Logs Optional
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#828D9E] font-sans leading-snug">
-                          Investigate uncommitted repository modifications, missing tracked files, and directory anomalies without logs.
-                        </p>
-                      </button>
-                    </div>
-
-                    {investigationMode === 'WORKING_TREE_FORENSICS' && (
-                      <div className="p-3.5 rounded-lg border border-[#2A323C] border-l-[3px] border-l-[#7FA3C4] bg-[#141A20] text-xs text-[#B0B8C4] flex items-start gap-2.5 mt-2">
-                        <Info className="w-4 h-4 text-[#7FA3C4] shrink-0 mt-0.5" />
-                        <div>
-                          <strong className="font-semibold block font-mono text-[11px] text-[#E4E8EE]">
-                            Working-Tree Forensics Mode Active
-                          </strong>
-                          <span className="text-[11px] text-[#828D9E] font-sans">
-                            Application logs and stack traces are optional. TraceBack will inspect the working tree and compare local disk state against Git HEAD to detect missing tracked files, unstaged modifications, and directory anomalies.
-                          </span>
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   {/* Stack Trace Editor with Live Client-Side Parsing Preview */}
@@ -510,46 +516,46 @@ export const NewInvestigationPage: React.FC = () => {
 
                   {/* Application Log Content Input */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono font-medium text-[#E4E8EE] flex items-center justify-between">
+                    <label className="block text-xs font-mono font-medium text-ink flex items-center justify-between">
                       <span>
                         Application Log Content{' '}
                         {investigationMode === 'WORKING_TREE_FORENSICS' ? (
-                          <span className="text-[#7FA3C4] font-normal font-sans">(Optional)</span>
+                          <span className="text-link font-normal font-sans">(Optional)</span>
                         ) : (
-                          <span className="text-[#828D9E] font-normal font-sans">
+                          <span className="text-muted font-normal font-sans">
                             (Required if stack trace absent)
                           </span>
                         )}
                       </span>
-                      <span className="text-[11px] text-[#828D9E] font-sans font-normal">
+                      <span className="text-[11px] text-muted font-sans font-normal">
                         Contributes error signature &amp; timestamp evidence
                       </span>
                     </label>
                     <textarea
                       rows={4}
-                      value={logContent}
+                      aria-label="Application log content" value={logContent}
                       onChange={(e) => setLogContent(e.target.value)}
                       placeholder={
                         investigationMode === 'WORKING_TREE_FORENSICS'
                           ? 'Optional in working-tree mode. Leave empty for repository-only investigation, or paste logs if available.'
                           : '2026-10-10 14:15:00.000 ERROR ... java.sql.SQLTimeoutException: Connection timeout after 30000ms.'
                       }
-                      className="w-full p-3 rounded-lg border border-[#2A323C] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] placeholder:text-[#828D9E] focus:outline-none focus:border-[#7FA3C4] transition-colors leading-relaxed"
+                      className="w-full p-3 rounded-lg border border-line bg-canvas font-mono text-xs text-ink placeholder:text-muted focus:outline-none focus:border-[#7FA3C4] transition-colors leading-relaxed"
                     />
                   </div>
                 </div>
 
                 {/* 3. Advanced Configuration (Collapsible) */}
-                <div className="rounded-xl border border-[#2A323C] bg-[#141A20] p-5 shadow-xs space-y-4">
+                <div className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-4">
                   <button
                     type="button"
                     onClick={() => setShowAdvanced(!showAdvanced)}
-                    className="w-full flex items-center justify-between text-xs font-mono text-[#E4E8EE] hover:text-[#7FA3C4] transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between text-xs font-mono text-ink hover:text-link transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2">
-                      <Sliders className="w-4 h-4 text-[#7FA3C4]" />
+                      <Sliders className="w-4 h-4 text-link" />
                       <span className="font-bold">Advanced Tuning Parameters</span>
-                      <span className="text-[10px] text-[#828D9E]">
+                      <span className="text-[10px] text-muted">
                         (Search Depth: {maxCommits} commits, Window: {windowMinutes}m)
                       </span>
                     </div>
@@ -559,37 +565,37 @@ export const NewInvestigationPage: React.FC = () => {
                   {showAdvanced && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#1F262E]">
                       <div className="space-y-1">
-                        <label className="block text-xs font-mono font-medium text-[#B0B8C4] flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#7FA3C4]" />
+                        <label className="block text-xs font-mono font-medium text-secondary flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-link" />
                           <span>Pre-Incident Window (Minutes)</span>
                         </label>
                         <input
                           type="number"
                           min={5}
                           max={1440}
-                          value={windowMinutes}
+                          aria-label="Investigation window in minutes" value={windowMinutes}
                           onChange={(e) => setWindowMinutes(Number(e.target.value))}
-                          className="w-full px-3 py-2 rounded-lg border border-[#2A323C] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] focus:outline-none focus:border-[#7FA3C4] transition-colors"
+                          className="w-full px-3 py-2 rounded-lg border border-line bg-canvas font-mono text-xs text-ink focus:outline-none focus:border-[#7FA3C4] transition-colors"
                         />
-                        <p className="text-[10px] text-[#828D9E] font-sans">
+                        <p className="text-[10px] text-muted font-sans">
                           Commits within window receive temporal proximity scoring (&le;15m bonus).
                         </p>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-xs font-mono font-medium text-[#B0B8C4] flex items-center gap-1.5">
-                          <Sliders className="w-3.5 h-3.5 text-[#7FA3C4]" />
+                        <label className="block text-xs font-mono font-medium text-secondary flex items-center gap-1.5">
+                          <Sliders className="w-3.5 h-3.5 text-link" />
                           <span>Max Commits to Examine</span>
                         </label>
                         <input
                           type="number"
                           min={1}
                           max={500}
-                          value={maxCommits}
+                          aria-label="Maximum commits" value={maxCommits}
                           onChange={(e) => setMaxCommits(Number(e.target.value))}
-                          className="w-full px-3 py-2 rounded-lg border border-[#2A323C] bg-[#0C1014] font-mono text-xs text-[#E4E8EE] focus:outline-none focus:border-[#7FA3C4] transition-colors"
+                          className="w-full px-3 py-2 rounded-lg border border-line bg-canvas font-mono text-xs text-ink focus:outline-none focus:border-[#7FA3C4] transition-colors"
                         />
-                        <p className="text-[10px] text-[#828D9E] font-sans">
+                        <p className="text-[10px] text-muted font-sans">
                           Bounds the commit search depth to preserve analysis performance.
                         </p>
                       </div>
@@ -600,20 +606,20 @@ export const NewInvestigationPage: React.FC = () => {
             )}
 
             {/* Action Footer Bar */}
-            <div className="p-4 rounded-xl border border-[#2A323C] bg-[#141A20] flex flex-wrap items-center justify-between gap-4 shadow-xs">
+            <div className="p-4 rounded-xl border border-line bg-surface flex flex-wrap items-center justify-between gap-4 shadow-xs">
               <div className="flex items-center gap-2 text-xs font-mono">
                 <span
                   className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                     isFormValid ? 'bg-[#4FA88A]' : 'bg-[#828D9E]'
                   }`}
                 />
-                <span className="text-[#B0B8C4]">
+                <span className="text-secondary">
                   {isFormValid ? (
                     <span className="text-[#4FA88A] font-semibold flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5 inline" /> Ready to dispatch investigation
                     </span>
                   ) : (
-                    <span className="text-[#828D9E]">
+                    <span className="text-muted">
                       Awaiting required inputs
                     </span>
                   )}
@@ -624,7 +630,7 @@ export const NewInvestigationPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard')}
-                  className="px-4 py-2.5 rounded-lg font-sans text-xs text-[#B0B8C4] hover:text-[#E4E8EE] bg-transparent hover:bg-[#1A2129] border border-[#2A323C] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg font-sans text-xs text-secondary hover:text-ink bg-transparent hover:bg-raised border border-line transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -637,7 +643,7 @@ export const NewInvestigationPage: React.FC = () => {
                   {isSubmitting ? (
                     <>
                       <LoadingSpinner size="sm" className="p-0 text-white" />
-                      <span>Autonomous Agent Investigating...</span>
+                      <span>Autonomous Agent Investigating...</span><time>{elapsed}s</time>
                     </>
                   ) : (
                     <>
@@ -648,6 +654,8 @@ export const NewInvestigationPage: React.FC = () => {
                 </button>
               </div>
             </div>
+            {isSubmitting && <p role="status" className="resource-note">Waiting for the investigation response. Recorded agent steps will be available in the dossier.</p>}
+            {errorMessage && /timed out|timeout/i.test(errorMessage) && <p className="resource-note">The server may still be processing this request. <Link to="/history">Check investigation history</Link> before submitting again.</p>}
           </form>
         </div>
 

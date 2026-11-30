@@ -17,38 +17,38 @@ export const LandingNavbar: React.FC = () => {
         />
         <div>
           <div className="flex items-center gap-1.5">
-            <span className="font-mono font-bold text-base text-[#E4E8EE] tracking-wider">
+            <span className="font-mono font-bold text-base text-ink tracking-wider">
               TRACEBACK
             </span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1A2129] text-[#A7B0BC] border border-[#2A323C]">
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-raised text-secondary border border-line">
               2.0
             </span>
           </div>
-          <p className="text-[10px] font-mono text-[#6B7585] leading-none">
+          <p className="text-[10px] font-mono text-muted leading-none">
             Autonomous Investigation
           </p>
         </div>
       </Link>
 
       {/* Nav Anchors - Marketing & Application Separated */}
-      <div className="hidden md:flex items-center gap-5 text-xs font-mono text-[#B0B8C4]">
+      <div className="hidden md:flex items-center gap-5 text-xs font-mono text-secondary">
         {/* Marketing Anchors */}
         <div className="flex items-center gap-5">
           <a
             href="#how-it-works"
-            className="hover:text-[#E4E8EE] transition-colors py-1"
+            className="hover:text-ink transition-colors py-1"
           >
             How It Works
           </a>
           <a
             href="#capabilities"
-            className="hover:text-[#E4E8EE] transition-colors py-1"
+            className="hover:text-ink transition-colors py-1"
           >
             Capabilities
           </a>
           <a
             href="#preview"
-            className="hover:text-[#E4E8EE] transition-colors py-1"
+            className="hover:text-ink transition-colors py-1"
           >
             Workbench Preview
           </a>
@@ -58,22 +58,22 @@ export const LandingNavbar: React.FC = () => {
         <span className="h-4 w-px bg-[#2A323C]" />
 
         {/* Application Navigation */}
-        <div className="flex items-center gap-4 text-[#828D9E]">
+        <div className="flex items-center gap-4 text-muted">
           <Link
             to="/dashboard"
-            className="hover:text-[#E4E8EE] transition-colors py-1"
+            className="hover:text-ink transition-colors py-1"
           >
             Workspace
           </Link>
           <Link
             to="/history"
-            className="hover:text-[#E4E8EE] transition-colors py-1"
+            className="hover:text-ink transition-colors py-1"
           >
             History
           </Link>
           <Link
             to="/settings"
-            className="hover:text-[#E4E8EE] transition-colors py-1"
+            className="hover:text-ink transition-colors py-1"
           >
             Settings
           </Link>
@@ -85,7 +85,7 @@ export const LandingNavbar: React.FC = () => {
         {/* Engine Status Indicator - Solid dot, neutral text, no glow */}
         <div
           title={`TraceBack Backend: ${isOnline ? 'ONLINE' : 'OFFLINE'} on port 8080`}
-          className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#2A323C] bg-[#141A20] font-mono text-[11px]"
+          className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-md border border-line bg-surface font-mono text-[11px]"
         >
           <span
             className={`w-2 h-2 rounded-full ${
@@ -96,7 +96,7 @@ export const LandingNavbar: React.FC = () => {
                 : 'bg-[#C86A6A]'
             }`}
           />
-          <span className="text-[#A7B0BC]">Engine</span>
+          <span className="text-secondary">Engine</span>
           <span
             className={`font-semibold ${
               isOnline ? 'text-[#4FA88A]' : 'text-[#C86A6A]'
@@ -109,9 +109,9 @@ export const LandingNavbar: React.FC = () => {
         {/* Start Investigation Link */}
         <Link
           to="/new"
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono text-[#A7B0BC] hover:text-[#E4E8EE] hover:bg-[#1A2129] transition-colors"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono text-secondary hover:text-ink hover:bg-raised transition-colors"
         >
-          <Terminal className="w-3.5 h-3.5 text-[#7FA3C4]" />
+          <Terminal className="w-3.5 h-3.5 text-link" />
           <span>New Investigation</span>
         </Link>
 

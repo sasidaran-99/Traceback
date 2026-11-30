@@ -25,6 +25,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
   onInspectTimelineEvent,
 }) => {
   const [filterPreFailure, setFilterPreFailure] = useState<boolean | null>(null);
+  const [eventType, setEventType] = useState('');
   // UX-054-16: Default newest-first
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
@@ -42,6 +43,9 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
     .sort((a, b) => {
       const timeA = new Date(a.event.timestamp).getTime();
       const timeB = new Date(b.event.timestamp).getTime();
+      if (!Number.isFinite(timeA) || !Number.isFinite(timeB)) {
+        return Number(Number.isFinite(timeB)) - Number(Number.isFinite(timeA));
+      }
       if (timeA !== timeB) {
         return sortOrder === 'desc' ? timeB - timeA : timeA - timeB;
       }
@@ -52,6 +56,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
     .map((entry) => entry.event);
 
   const filtered = sorted.filter((e) => {
+    if (eventType && e.eventType !== eventType) return false;
     if (filterPreFailure === null) return true;
     return e.isPreFailure === filterPreFailure;
   });
@@ -63,7 +68,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
     if (norm.includes('COMMIT')) return <GitCommit className="w-4 h-4 text-accent" />;
     if (norm.includes('ERROR') || norm.includes('EXCEPTION') || norm.includes('STACK'))
       return <AlertTriangle className="w-4 h-4 text-rose-400" />;
-    if (norm.includes('CONFIG')) return <FileCode className="w-4 h-4 text-[#7FA3C4]" />;
+    if (norm.includes('CONFIG')) return <FileCode className="w-4 h-4 text-link" />;
     return <Layers className="w-4 h-4 text-accent" />;
   };
 
@@ -79,6 +84,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <label className="event-type-filter">Event type <select value={eventType} onChange={e=>setEventType(e.target.value)}><option value="">All types</option>{Array.from(new Set(events.map(event=>event.eventType))).sort().map(type=><option key={type} value={type}>{type.replace(/_/g,' ')}</option>)}</select></label>
           {/* UX-054-16: Sort Order Controls */}
           <div className="flex items-center gap-1 font-mono bg-bg-app p-0.5 rounded-lg border border-border-default">
             <span className="text-[10px] uppercase text-text-muted px-2 flex items-center gap-1">
@@ -151,6 +157,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
 
       {/* Timeline Track */}
       <div className="relative border-l border-border-default ml-4 space-y-4 py-2">
+        {!filtered.length && <p className="text-sm text-text-muted">No events match these filters.</p>}
         {filtered.map((evt, idx) => {
           const isError =
             evt.eventType.includes('ERROR') ||
@@ -202,6 +209,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                         Pre-Failure
                       </span>
                     )}
+                    {evt.isPreFailure == null && <span>Phase unknown</span>}
                     {evt.source && (
                       <span className="font-mono text-text-muted text-[11px]">{evt.source}</span>
                     )}
@@ -211,7 +219,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3 h-3 text-text-muted" />
                       <span title={formatDate(evt.timestamp)}>
-                        {formatTimeOnly(evt.timestamp)} ({formatDate(evt.timestamp)})
+                        {evt.timestamp ? formatTimeOnly(evt.timestamp) + ' (' + formatDate(evt.timestamp) + ')' : 'Timestamp unavailable'}
                       </span>
                     </div>
 
@@ -264,7 +272,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                     </span>
                   )}
 
-                  {!evt.isPreFailure && isError && (
+                  {evt.isPreFailure === false && isError && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#C86A6A]/10 border border-[#C86A6A]/30 font-mono text-[11px] text-[#C86A6A] font-semibold">
                       Failure Impact
                     </span>
@@ -272,7 +280,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
 
                   {evt.associatedCommitSha && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-app border border-border-default font-mono text-[11px] text-accent">
-                      <GitCommit className="w-3 h-3 text-[#7FA3C4]" />
+                      <GitCommit className="w-3 h-3 text-link" />
                       <span>commit: {evt.associatedCommitSha.substring(0, 7)}</span>
                     </span>
                   )}
@@ -284,7 +292,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
                         e.stopPropagation();
                         onSelectEvidence?.(evidenceRef);
                       }}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-app border border-[#7FA3C4]/40 font-mono text-[11px] text-[#7FA3C4] hover:bg-[#1A2129] hover:border-[#7FA3C4] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg-app border border-[#7FA3C4]/40 font-mono text-[11px] text-link hover:bg-raised hover:border-[#7FA3C4] transition-colors cursor-pointer"
                       title={`Jump to evidence ${evidenceRef}`}
                     >
                       <span>Linked Evidence: {evidenceRef}</span>

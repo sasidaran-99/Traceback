@@ -24,8 +24,8 @@ export interface AuthoritativeInvestigationItem {
   commitsAnalyzed?: number;
   errorsDetected?: number;
   hypothesesCount?: number;
-  claimsCount: number;
-  evidenceSufficient: boolean;
+  claimsCount?: number;
+  evidenceSufficient?: boolean;
   topHypothesis?: HypothesisResponse | null;
   /**
    * Primary root-cause description:
@@ -41,6 +41,15 @@ export interface AuthoritativeInvestigationItem {
   rawInvestigation?: InvestigationResponse | null;
 }
 
+export function candidateScoreFor(report?: InvestigationAgentReport | null, top?: HypothesisResponse | null, ranked?: HypothesisResponse) {
+  for (const candidate of [report?.deterministicConfidenceBreakdown?.normalizedScore,
+    top?.confidenceScore, top?.confidenceBreakdown?.normalizedScore, top?.breakdown?.normalizedScore,
+    ranked?.confidenceBreakdown?.normalizedScore, ranked?.breakdown?.normalizedScore, ranked?.confidenceScore]) {
+    if (typeof candidate === 'number' && Number.isFinite(candidate)) return candidate;
+  }
+  return undefined;
+}
+
 export interface VerdictMetrics {
   totalAnalyzed: number;
   confirmedCount: number;
@@ -48,9 +57,9 @@ export interface VerdictMetrics {
   insufficientCount: number;
   failedCount: number;
   pendingReportCount: number;
-  totalHypotheses: number;
-  totalErrors: number;
-  totalCommits: number;
+  totalHypotheses?: number;
+  totalErrors?: number;
+  totalCommits?: number;
 }
 
 /**
@@ -91,12 +100,7 @@ export function buildAuthoritativeInvestigations(
     if (inv && (inv.status === 'FAILED' || inv.status === 'ERROR')) {
       verdict = 'FAILED';
     } else if (report && report.finalStatus) {
-      const norm = report.finalStatus.trim().toUpperCase();
-      if (norm === 'CONFIRMED' || norm === 'PROBABLE' || norm === 'INSUFFICIENT_EVIDENCE') {
-        verdict = norm;
-      } else {
-        verdict = norm;
-      }
+      verdict = report.finalStatus.trim().toUpperCase();
     } else if (inv) {
       // Deterministic investigation with no AI agent report
       if (inv.status === 'INSUFFICIENT_EVIDENCE' || inv.evidenceSufficient === false) {
@@ -124,8 +128,8 @@ export function buildAuthoritativeInvestigations(
       commitsAnalyzed: inv?.commitsAnalyzed,
       errorsDetected: inv?.errorsDetected,
       hypothesesCount: inv?.hypothesesCount,
-      claimsCount: inv?.claimsCount ?? (report?.validatedClaims?.length || 0),
-      evidenceSufficient: inv ? inv.evidenceSufficient : (report?.finalStatus !== 'INSUFFICIENT_EVIDENCE'),
+      claimsCount: inv?.claimsCount ?? report?.validatedClaims?.length,
+      evidenceSufficient: inv?.evidenceSufficient,
       topHypothesis: inv?.topHypothesis || null,
       primaryRootCause,
       startedAt: inv?.startedAt || report?.generatedAt || undefined,
@@ -191,8 +195,8 @@ export function calculateVerdictMetrics(
     insufficientCount,
     failedCount,
     pendingReportCount,
-    totalHypotheses,
-    totalErrors,
-    totalCommits,
+    totalHypotheses: items.every(item => item.hypothesesCount != null) ? totalHypotheses : undefined,
+    totalErrors: items.every(item => item.errorsDetected != null) ? totalErrors : undefined,
+    totalCommits: items.every(item => item.commitsAnalyzed != null) ? totalCommits : undefined,
   };
 }
