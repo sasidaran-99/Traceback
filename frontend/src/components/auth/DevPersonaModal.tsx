@@ -1,3 +1,4 @@
+import { Modal } from '../shared/Modal';
 import React from 'react';
 import {
   X,
@@ -96,11 +97,9 @@ export const DevPersonaModal: React.FC = () => {
     : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs font-sans">
+    <Modal label="Development Persona Switcher" onClose={closePersonaModal} busy={isLoading}>
       <div
         className="w-full max-w-2xl bg-[#0E1216] border border-[#2A323C] rounded-lg shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
-        role="dialog"
-        aria-modal="true"
         aria-labelledby="dev-auth-modal-title"
       >
         {/* Header */}
@@ -272,6 +271,6 @@ export const DevPersonaModal: React.FC = () => {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

@@ -1,42 +1,43 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useSyncExternalStore } from 'react';
 import { investigationApi } from '../api/investigationApi';
 import type { HealthResponse } from '../api/types';
 
-export interface HealthState {
+interface HealthState {
   isOnline: boolean;
   isChecking: boolean;
   health: HealthResponse | null;
   error: string | null;
-  checkHealth: () => Promise<void>;
 }
+let snapshot: HealthState = { isOnline: false, isChecking: true, health: null, error: null };
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setInterval> | undefined;
+let pending: Promise<void> | undefined;
 
-export function useHealth(): HealthState {
-  const [isOnline, setIsOnline] = useState<boolean>(false);
-  const [isChecking, setIsChecking] = useState<boolean>(true);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const checkHealth = useCallback(async () => {
-    setIsChecking(true);
-    try {
-      const data = await investigationApi.getHealth();
-      setHealth(data);
-      setIsOnline(data.status === 'UP');
-      setError(null);
-    } catch (err: unknown) {
-      setIsOnline(false);
-      setHealth(null);
-      setError(err instanceof Error ? err.message : 'Backend unreachable');
-    } finally {
-      setIsChecking(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    checkHealth();
-    const interval = setInterval(checkHealth, 20000);
-    return () => clearInterval(interval);
-  }, [checkHealth]);
-
-  return { isOnline, isChecking, health, error, checkHealth };
+function publish(next: HealthState) {
+  snapshot = next;
+  listeners.forEach(notify => notify());
+}
+function checkHealth() {
+  if (pending) return pending;
+  publish({ ...snapshot, isChecking: true });
+  pending = Promise.resolve().then(() => investigationApi.getHealth()).then(health => {
+    publish({ health, isOnline: health.status === 'UP', error: null, isChecking: false });
+  }).catch(error => {
+    publish({ health: null, isOnline: false, isChecking: false, error: error instanceof Error ? error.message : 'Backend unreachable' });
+  }).finally(() => { pending = undefined; });
+  return pending;
+}
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (listeners.size === 1) {
+    void checkHealth();
+    timer = setInterval(checkHealth, 20000);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) clearInterval(timer);
+  };
+}
+export function useHealth() {
+  return { ...useSyncExternalStore(subscribe, () => snapshot), checkHealth };
 }

@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { Modal } from './components/shared/Modal';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
@@ -12,12 +14,17 @@ import { AuthProvider } from './context/AuthContext';
 import { DevPersonaModal } from './components/auth/DevPersonaModal';
 
 export const WorkbenchLayout: React.FC = () => {
+  const [menu, setMenu] = useState(false);
   return (
     <div className="flex h-screen bg-[#0C1014] text-[#E4E8EE] overflow-hidden font-sans">
-      <Sidebar />
+      <div className="desktop-nav"><Sidebar /></div>
+      {menu && <Modal drawer label="Workbench navigation" onClose={() => setMenu(false)}>
+        <button className="drawer-close" aria-label="Close navigation" onClick={() => setMenu(false)}><X /></button>
+        <div onClick={event => { if ((event.target as Element).closest('a')) setMenu(false); }}><Sidebar /></div>
+      </Modal>}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <Header />
-        <main className="flex-1 overflow-y-auto px-6 py-6 md:px-8 md:py-6">
+        <div className="shell-header"><button className="mobile-menu" aria-label="Open navigation" onClick={() => setMenu(true)}><Menu size={19} /></button><Header /></div>
+        <main id="workspace" className="flex-1 overflow-y-auto px-6 py-6 md:px-8 md:py-6">
           <Outlet />
         </main>
       </div>

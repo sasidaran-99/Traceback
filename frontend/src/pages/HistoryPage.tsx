@@ -264,6 +264,8 @@ export const HistoryPage: React.FC = () => {
                       return (
                         <tr
                           key={inv.investigationId}
+                          tabIndex={0} aria-label={'Preview investigation '+inv.investigationId}
+                          onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSelectedId(isSelected ? null : inv.investigationId); } }}
                           onClick={() => setSelectedId(isSelected ? null : inv.investigationId)}
                           className={`transition-colors cursor-pointer ${
                             isSelected

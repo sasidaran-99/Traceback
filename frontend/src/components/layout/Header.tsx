@@ -104,7 +104,7 @@ export const Header: React.FC = () => {
         <button
           type="button"
           onClick={() => checkHealth()}
-          title={`Backend Engine: ${isOnline ? 'ONLINE' : 'OFFLINE'} on port 8080 (Click to re-ping)`}
+          title={`Backend Engine: ${isOnline ? 'ONLINE' : 'OFFLINE'} (Click to re-ping)`}
           className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[#2A323C] bg-[#141A20] hover:bg-[#1A2129] text-xs font-mono text-[#A7B0BC] hover:text-[#E4E8EE] transition-colors focus:outline-none focus:border-[#7FA3C4]"
         >
           <span
@@ -125,7 +125,7 @@ export const Header: React.FC = () => {
 
         {!isOnline && (
           <div
-            title="Spring Boot backend on http://localhost:8080 appears offline."
+            title="Spring Boot backend appears offline."
             className="text-[#C86A6A]"
           >
             <AlertCircle className="w-4 h-4" />

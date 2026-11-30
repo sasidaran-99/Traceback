@@ -101,8 +101,8 @@ export const Sidebar: React.FC = () => {
           </span>
         </div>
         <div className="flex items-center justify-between text-[10px] font-mono text-[#6B7585] mt-1.5">
-          <span className="truncate">{health?.version ? `v${health.version}` : 'v1.0.0-SNAPSHOT'}</span>
-          <span>:8080</span>
+          <span className="truncate">{health?.version ? `v${health.version}` : 'Version unavailable'}</span>
+          
         </div>
       </div>
     </aside>

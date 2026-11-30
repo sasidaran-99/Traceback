@@ -1,3 +1,4 @@
+import { Modal } from '../shared/Modal';
 import React, { useState } from 'react';
 import {
   X,
@@ -200,7 +201,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
   const Icon = config.icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs font-sans">
+    <Modal label="Review break-glass action" onClose={onClose} busy={isSubmitting}>
       <div className="bg-[#0E1216] border border-[#1F262E] w-full max-w-xl rounded-lg shadow-2xl flex flex-col max-h-[90vh] overflow-hidden text-xs">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#1F262E] bg-[#141A20]/60">
@@ -386,6 +387,6 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 };
