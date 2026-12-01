@@ -19,6 +19,8 @@ interface EvidenceExplorerProps {
   highlightedEvidenceId?: string;
   onClearHighlight?: () => void;
   preserveInventory?: boolean;
+  targetLabel?: string;
+  scrollToTarget?: boolean;
   onInspectEvidence?: (item: EvidenceItem) => void;
 }
 
@@ -40,6 +42,8 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
   highlightedEvidenceId,
   onClearHighlight,
   preserveInventory = false,
+  targetLabel = 'SELECTED FROM CLAIM',
+  scrollToTarget = true,
   onInspectEvidence,
 }) => {
   const [selectedType, setSelectedType] = useState<string>('ALL');
@@ -59,6 +63,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
       }
       setExpandedIds((prev) => ({ ...prev, [highlightedEvidenceId]: true }));
 
+      if (!scrollToTarget) return;
       const timer = setTimeout(() => {
         const el = document.getElementById(`evidence-card-${highlightedEvidenceId}`);
         if (el && typeof el.scrollIntoView === 'function') {
@@ -69,7 +74,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
     } else if (initialSearchTerm) {
       setSearchTerm(initialSearchTerm);
     }
-  }, [highlightedEvidenceId, initialSearchTerm, preserveInventory]);
+  }, [highlightedEvidenceId, initialSearchTerm, preserveInventory, scrollToTarget]);
 
   const handleCopy = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -321,7 +326,7 @@ export const EvidenceExplorer: React.FC<EvidenceExplorerProps> = ({
                     {isHighlighted && (
                       <div className="flex items-center gap-1.5">
                         <Badge variant="blue" mono size="sm" className="font-bold">
-                          SELECTED FROM CLAIM
+                          {targetLabel}
                         </Badge>
                         <button
                           type="button"

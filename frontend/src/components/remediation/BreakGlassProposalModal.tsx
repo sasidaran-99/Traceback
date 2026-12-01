@@ -325,7 +325,7 @@ export const BreakGlassProposalModal: React.FC<BreakGlassProposalModalProps> = (
             <button
               type="submit"
               disabled={isSubmitting || !isAdmin}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded text-xs font-semibold bg-[#3A6C96] hover:bg-[#457CAB] text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded text-xs font-semibold shell-primary text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {isSubmitting ? (
                 <>

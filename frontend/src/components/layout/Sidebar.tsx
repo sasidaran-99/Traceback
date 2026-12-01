@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
+  GitBranch,
   Home,
   LayoutDashboard,
   PlusCircle,
@@ -31,7 +32,7 @@ export const Sidebar: React.FC = () => {
         title="TraceBack Forensic Workbench"
       >
         <div className="flex items-center gap-2.5">
-          <span className="trace-mark" aria-hidden="true">⌁</span>
+          <span className="trace-mark" aria-hidden="true"><GitBranch size={21}/></span>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
               <span className="font-mono font-bold text-sm tracking-wider text-ink">
@@ -63,7 +64,7 @@ export const Sidebar: React.FC = () => {
               className={({ isActive }) =>
                 `flex items-center gap-3 py-2 rounded-md text-xs font-sans transition-all ${
                   isActive || alias === item.to
-                    ? 'bg-raised text-ink border-l-2 border-[#7FA3C4] pl-2.5 font-medium shadow-xs'
+                    ? 'shell-active bg-raised text-ink pl-3 font-medium'
                     : 'text-secondary hover:text-ink hover:bg-surface pl-3'
                 }`
               }

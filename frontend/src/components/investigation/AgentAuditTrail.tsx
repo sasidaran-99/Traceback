@@ -26,7 +26,7 @@ export const AgentAuditTrail: React.FC<AgentAuditTrailProps> = ({ steps }) => {
         <span className="text-text-muted font-mono text-[11px]">Sequential Order</span>
       </div>
 
-      <div className="relative border-l border-border-default ml-4 space-y-6 py-2">
+      <div className="execution-rail relative border-l border-border-default ml-4 space-y-6 py-2">
         {steps.map((step) => {
           return (
             <div key={step.stepNumber} className="relative pl-6">

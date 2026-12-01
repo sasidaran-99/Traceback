@@ -169,7 +169,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
       iconColor: 'text-link',
       badgeColor: 'bg-[#3A6C96]/15 border-[#3A6C96]/30 text-link',
       submitText: 'Confirm & Finalize: KEEP FROZEN',
-      submitBg: 'bg-[#3A6C96] hover:bg-[#457CAB]',
+      submitBg: 'shell-primary',
       placeholder: 'Enter optional execution notes / audit logging rationale...',
       label: 'Execution Notes (Optional)',
       minChars: 0,
@@ -265,7 +265,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
                 <button
                   type="button"
                   onClick={handleSwitchToBob}
-                  className="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#3A6C96] hover:bg-[#457CAB] text-white transition-colors"
+                  className="px-2.5 py-1 rounded text-[11px] font-semibold shell-primary text-white transition-colors"
                 >
                   Switch to Bob Admin (BOB_ADMIN)
                 </button>
@@ -290,7 +290,7 @@ export const BreakGlassActionModal: React.FC<BreakGlassActionModalProps> = ({
                 <button
                   type="button"
                   onClick={handleSwitchToAlice}
-                  className="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#3A6C96] hover:bg-[#457CAB] text-white transition-colors"
+                  className="px-2.5 py-1 rounded text-[11px] font-semibold shell-primary text-white transition-colors"
                 >
                   Switch to Alice Admin (ALICE_ADMIN)
                 </button>

@@ -1,3 +1,4 @@
+import './dossier.css';
 import { Modal } from '../components/shared/Modal';
 import { EvidenceRelationships } from '../components/evidence/EvidenceRelationships';
 import React, { useCallback, useState, useRef } from 'react';
@@ -54,7 +55,9 @@ const CaseFile = ({ id }: { id: string }) => {
   >('overview');
   const [remediationCount, setRemediationCount] = useState<number | null>(null);
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
+  const [evidenceFromMap, setEvidenceFromMap] = useState(false);
   const [previousSection, setPreviousSection] = useState<typeof activeTab>();
+  const selectionLabels: Record<string, string> = { claims: 'SELECTED FROM CLAIM', hypotheses: 'SELECTED FROM HYPOTHESIS', timeline: 'SELECTED FROM TIMELINE' };
   const [selectedItem, setSelectedItem] = useState<InspectorSelection>(null);
   const [focusedInspector, setFocusedInspector] = useState(false);
   const inspect = (selection: InspectorSelection) => {
@@ -76,14 +79,16 @@ const CaseFile = ({ id }: { id: string }) => {
     }
   };
 
-  const handleSelectEvidence = (evidenceId: string) => {
+  const handleSelectEvidence = (evidenceId: string, fromMap = false) => {
+    setEvidenceFromMap(fromMap);
     if (activeTab !== 'evidence') setPreviousSection(activeTab);
     setFocusedInspector(false);
     setSelectedEvidenceId(evidenceId);
     setActiveTab('evidence');
     const found = evidenceItems.find((e) => e.evidenceId === evidenceId);
     if (found) {
-      setSelectedItem({ type: 'evidence', item: found });
+      if (fromMap) inspect({ type: 'evidence', item: found });
+      else setSelectedItem({ type: 'evidence', item: found });
     } else {
       setSelectedItem(null);
     }
@@ -208,9 +213,13 @@ const CaseFile = ({ id }: { id: string }) => {
           />);
   return (
     <div className="case-workspace space-y-4 font-sans">
-      <header className="case-title"><div><p>Investigation dossier</p><h1>{service}</h1></div><StatusPill status={verdict} /></header>
+      <header className="case-title">
+        <div className="case-identity"><span className="case-symbol" aria-hidden="true"><GitBranch size={24}/></span>
+          <div><p>Investigation dossier</p><h1>{service}</h1></div>
+        </div><StatusPill status={verdict}/>
+      </header>
       {/* Sticky Case File Context Strip (always visible while scrolling) */}
-      <div className="sticky top-0 z-10 bg-[#0E1216]/95 backdrop-blur-md border border-line p-3 rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+      <div className="case-metadata sticky top-0 z-10 bg-[#0E1216]/95 backdrop-blur-md border border-line p-3 rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Breadcrumb nav */}
           <div className="flex items-center gap-1.5 text-muted">
@@ -345,7 +354,7 @@ const CaseFile = ({ id }: { id: string }) => {
         {/* ================= ZONE 2: Main Reading & Analysis Area (Center 7 cols) ================= */}
         <div className="lg:col-span-7 space-y-5">
           {/* Executive Case Summary & Primary Root Cause */}
-          <div className="p-4 rounded-lg border border-line bg-surface space-y-3.5">
+          <div className="case-finding p-4 rounded-lg border border-line bg-surface space-y-3.5">
             <div>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-muted font-semibold flex items-center gap-1.5">
@@ -357,12 +366,12 @@ const CaseFile = ({ id }: { id: string }) => {
                 </span>
               </div>
               <p className="text-sm text-ink font-sans leading-relaxed">
-                {summary || 'Forensic investigation completed with deterministic correlation analysis.'}
+                {summary}
               </p>
             </div>
 
             {primarySuspect && (
-              <div className={`p-3.5 rounded-lg border-l-[3px] ${getRootCauseBorderClass(verdict)} border-t border-r border-b border-[#1F262E] bg-canvas space-y-1`}>
+              <div className={`case-cause p-3.5 rounded-lg border-l-[3px] ${getRootCauseBorderClass(verdict)} border-t border-r border-b border-[#1F262E] bg-canvas space-y-1`}>
                 <span className="text-xs font-mono uppercase tracking-wider text-ink font-bold block">
                   Primary Suspected Root Cause
                 </span>
@@ -445,11 +454,14 @@ const CaseFile = ({ id }: { id: string }) => {
             {activeTab === 'evidence' && (
               <div className="space-y-5">
                  {previousSection && <button className="back-link" onClick={() => { setActiveTab(previousSection); setPreviousSection(undefined); }}>← Return to {previousSection}</button>}
-                <EvidenceRelationships claims={claims} hypotheses={hypotheses} evidence={evidenceItems} onSelect={handleSelectEvidence} />
+                <EvidenceRelationships claims={claims} hypotheses={hypotheses} evidence={evidenceItems}
+                  selectedId={selectedEvidenceId ?? undefined} onSelect={id => handleSelectEvidence(id, true)} />
                 <EvidenceExplorer
                   evidenceItems={evidenceItems}
                   initialSearchTerm=""
                   highlightedEvidenceId={selectedEvidenceId || undefined}
+                  scrollToTarget={!evidenceFromMap}
+                  targetLabel={evidenceFromMap ? 'SELECTED FROM MAP' : selectionLabels[previousSection ?? ''] ?? 'SELECTED EVIDENCE'}
                   onClearHighlight={() => {
                     setSelectedEvidenceId(null);
                     setSelectedItem(null);

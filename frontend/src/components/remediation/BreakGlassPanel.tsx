@@ -122,7 +122,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
             <button
               onClick={() => setIsProposalModalOpen(true)}
               title="Propose dual-custody break-glass review"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#3A6C96] hover:bg-[#457CAB] text-white transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold shell-primary text-white transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Propose Break-Glass Review</span>
@@ -348,7 +348,7 @@ export const BreakGlassPanel: React.FC<BreakGlassPanelProps> = ({
                     ? 'Anti-self-approval: Proposer cannot approve their own proposal'
                     : 'Finalize and record KEEP_FROZEN'
                 }
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold bg-[#3A6C96] hover:bg-[#457CAB] text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold shell-primary text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-xs"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>Review & Finalize (KEEP_FROZEN)</span>

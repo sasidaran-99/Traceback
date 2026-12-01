@@ -218,7 +218,7 @@ export const NewInvestigationPage: React.FC = () => {
           <div className="flex items-center p-1 rounded-lg bg-[#0E1216] border border-line font-mono text-xs">
             <button
               type="button"
-              onClick={() => setWorkflow('new')}
+              aria-pressed={workflow === 'new'} onClick={() => setWorkflow('new')}
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 workflow === 'new'
                   ? 'bg-raised text-ink border border-[#7FA3C4]/50 font-medium shadow-xs'
@@ -230,7 +230,7 @@ export const NewInvestigationPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setWorkflow('existing')}
+              aria-pressed={workflow === 'existing'} onClick={() => setWorkflow('existing')}
               className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                 workflow === 'existing'
                   ? 'bg-raised text-ink border border-[#7FA3C4]/50 font-medium shadow-xs'
@@ -638,7 +638,7 @@ export const NewInvestigationPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg font-sans text-xs font-medium bg-[#3A6C96] hover:bg-[#457CAB] text-white transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg font-sans text-xs font-medium shell-primary text-white transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

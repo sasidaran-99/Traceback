@@ -49,9 +49,6 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
     return buildAuthoritativeInvestigations(investigations, agentReports);
   }, [authoritativeItems, investigations, agentReports]);
 
-  if (!items || items.length === 0) {
-    return null;
-  }
 
   // Format relative timestamp
   const getRelativeTime = (iso?: string | null) => {
@@ -89,7 +86,7 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
 
       // Search filter
       if (activeSearchQuery.trim()) {
-        const q = activeSearchQuery.toLowerCase();
+        const q = activeSearchQuery.trim().toLowerCase();
         const matchesId = inv.investigationId.toLowerCase().includes(q);
         const matchesService = inv.serviceName.toLowerCase().includes(q);
         const matchesEnv = inv.environment?.toLowerCase().includes(q);
@@ -116,8 +113,9 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
     return result;
   }, [items, activeVerdictFilter, activeSearchQuery, sortBy]);
 
+  if (!items.length) return null;
   return (
-    <div className="rounded-lg border border-line bg-surface overflow-hidden shadow-xs font-sans">
+    <div className="ops-table rounded-lg border border-line bg-surface overflow-hidden shadow-xs font-sans">
       {/* Header Bar */}
       <div className="px-4 py-3 border-b border-[#1F262E] flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -157,6 +155,7 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
             <button
               key={tab.id}
               type="button"
+              aria-pressed={activeVerdictFilter === tab.id}
               onClick={() => setFilter(tab.id === activeVerdictFilter ? 'ALL' : tab.id)}
               className={`px-2 py-0.5 rounded text-[11px] transition-colors cursor-pointer ${
                 activeVerdictFilter === tab.id
@@ -188,7 +187,7 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
           <div className="flex items-center gap-1 font-mono text-[11px] text-muted">
             <ArrowUpDown className="w-3 h-3 text-link" />
             <select
-              value={sortBy}
+              aria-label="Sort investigations" value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'score')}
               className="bg-surface border border-line text-[11px] text-ink px-2 py-1 rounded focus:outline-none focus:border-[#7FA3C4]"
             >
@@ -289,8 +288,8 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
 
                     {/* Analyzed Stats */}
                     <td data-label="Analyzed" className="py-2.5 px-4 text-secondary text-[11px]">
-                      <span className="tabular-nums">{inv.commitsAnalyzed ?? '—'} commits</span>
-                      <span className="text-muted block tabular-nums">{inv.errorsDetected ?? '—'} errors</span>
+                      <span className="tabular-nums">{inv.commitsAnalyzed ?? '—'} {inv.commitsAnalyzed === 1 ? 'commit' : 'commits'}</span>
+                      <span className="text-muted block tabular-nums">{inv.errorsDetected ?? '—'} {inv.errorsDetected === 1 ? 'error' : 'errors'}</span>
                     </td>
 
                     {/* Leading Hypothesis: Up to two lines with expandable full text & tooltip */}

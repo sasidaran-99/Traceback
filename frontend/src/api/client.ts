@@ -4,7 +4,7 @@
  * typed API errors, and robust abort/timeout management.
  */
 
-export const DEFAULT_API_BASE_URL = 'http://localhost:8080';
+export const DEFAULT_API_BASE_URL = '';
 export const AUTH_TOKEN_STORAGE_KEY = 'traceback_auth_token';
 
 export const BASE_URL = (
@@ -160,6 +160,9 @@ export async function apiClient<T>(
 
     const contentType = response.headers.get('content-type');
     const isJson = contentType && contentType.includes('application/json');
+    if (response.ok && contentType?.includes('text/html') && endpoint.startsWith('/api/')) {
+      throw new ApiError('The API endpoint returned a web page. Check the backend address.', 503);
+    }
     const body = isJson ? await response.json() : await response.text();
 
     if (!response.ok) {

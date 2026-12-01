@@ -67,6 +67,7 @@ export const ClaimValidationTable: React.FC<ClaimValidationTableProps> = ({
       <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-canvas border border-[#1F262E] text-xs font-mono">
         <button
           type="button"
+          aria-pressed={statusFilter === 'ALL'}
           onClick={() => setStatusFilter('ALL')}
           className={`px-3 py-1.5 rounded-md transition-colors ${
             statusFilter === 'ALL'
@@ -78,6 +79,7 @@ export const ClaimValidationTable: React.FC<ClaimValidationTableProps> = ({
         </button>
         <button
           type="button"
+          aria-pressed={statusFilter === 'SUPPORTED'}
           onClick={() => setStatusFilter('SUPPORTED')}
           className={`px-3 py-1.5 rounded-md transition-colors ${
             statusFilter === 'SUPPORTED'
@@ -89,6 +91,7 @@ export const ClaimValidationTable: React.FC<ClaimValidationTableProps> = ({
         </button>
         <button
           type="button"
+          aria-pressed={statusFilter === 'VALIDATION_ERROR'}
           onClick={() => setStatusFilter('VALIDATION_ERROR')}
           className={`px-3 py-1.5 rounded-md transition-colors ${
             statusFilter === 'VALIDATION_ERROR'
@@ -100,6 +103,7 @@ export const ClaimValidationTable: React.FC<ClaimValidationTableProps> = ({
         </button>
         <button
           type="button"
+          aria-pressed={statusFilter === 'CONTRADICTED'}
           onClick={() => setStatusFilter('CONTRADICTED')}
           className={`px-3 py-1.5 rounded-md transition-colors ${
             statusFilter === 'CONTRADICTED'
@@ -112,6 +116,7 @@ export const ClaimValidationTable: React.FC<ClaimValidationTableProps> = ({
         {partialCount > 0 && (
           <button
             type="button"
+            aria-pressed={statusFilter === 'PARTIALLY_SUPPORTED'}
             onClick={() => setStatusFilter('PARTIALLY_SUPPORTED')}
             className={`px-3 py-1.5 rounded-md transition-colors ${
               statusFilter === 'PARTIALLY_SUPPORTED'
@@ -124,6 +129,7 @@ export const ClaimValidationTable: React.FC<ClaimValidationTableProps> = ({
         )}
         <button
           type="button"
+          aria-pressed={statusFilter === 'UNSUPPORTED'}
           onClick={() => setStatusFilter('UNSUPPORTED')}
           className={`px-3 py-1.5 rounded-md transition-colors ${
             statusFilter === 'UNSUPPORTED'

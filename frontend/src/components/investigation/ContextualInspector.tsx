@@ -91,7 +91,7 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
                 Grounding Verdict: {verdict}
               </span>
             </div>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-raised text-muted border border-[#1F262E]">
+            <span className="shrink-0 whitespace-nowrap text-[10px] font-mono px-1.5 py-0.5 rounded bg-raised text-muted border border-[#1F262E]">
               OVERVIEW
             </span>
           </div>
@@ -143,6 +143,11 @@ export const ContextualInspector: React.FC<ContextualInspectorProps> = ({
             Evidence Accounting
           </span>
 
+          {supportingCount != null && contradictoryCount != null && supportingCount + contradictoryCount > 0 && (
+            <div className="evidence-balance" aria-hidden="true">
+              <i style={{width: (100 * supportingCount / (supportingCount + contradictoryCount)) + '%'}}/>
+            </div>
+          )}
           <div className="space-y-2">
             <div className="flex items-center justify-between p-2 rounded bg-canvas border border-[#1F262E]">
               <span className="text-[#4FA88A] flex items-center gap-1.5">

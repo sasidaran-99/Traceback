@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { PlusCircle, RefreshCw, Server, AlertCircle, User, KeyRound } from 'lucide-react';
+import { PlusCircle, RefreshCw, Server, User, KeyRound } from 'lucide-react';
 import { useHealth } from '../../hooks/useHealth';
 import { useAuth } from '../../context/AuthContext';
 
@@ -104,7 +104,7 @@ export const Header: React.FC = () => {
         <button
           type="button"
           onClick={() => checkHealth()}
-          title={`Backend Engine: ${isOnline ? 'ONLINE' : 'OFFLINE'} (Click to re-ping)`}
+          aria-label="Refresh backend health" title={`Backend Engine: ${isOnline ? 'ONLINE' : 'OFFLINE'} (Click to re-ping)`}
           className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-line bg-surface hover:bg-raised text-xs font-mono text-secondary hover:text-ink transition-colors focus:outline-none focus:border-[#7FA3C4]"
         >
           <span
@@ -120,24 +120,15 @@ export const Header: React.FC = () => {
           <span className="text-[11px] font-medium font-sans">
             {isChecking ? 'SYNCING' : isOnline ? 'API CONNECTED' : 'BACKEND OFFLINE'}
           </span>
-          <RefreshCw className={`w-3 h-3 text-muted ${isChecking ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`hidden md:block w-3 h-3 text-muted ${isChecking ? 'animate-spin' : ''}`} />
         </button>
-
-        {!isOnline && (
-          <div
-            title="Spring Boot backend appears offline."
-            className="text-[#C86A6A]"
-          >
-            <AlertCircle className="w-4 h-4" />
-          </div>
-        )}
 
         {/* Dev Persona Authentication Pill */}
         {isAuthenticated && user ? (
           <button
             type="button"
             onClick={openPersonaModal}
-            title={`Signed in as ${user.subject} (${user.roles.join(', ')}). Click to switch development persona or sign out.`}
+            aria-label={`Account for ${user.subject}`} title={`Signed in as ${user.subject} (${user.roles.join(', ')}). Click to switch development persona or sign out.`}
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-line bg-surface hover:bg-raised text-xs transition-colors focus:outline-none focus:border-[#7FA3C4]"
           >
             <div className="w-1.5 h-1.5 rounded-full bg-[#4FA88A]" />
@@ -151,7 +142,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={openPersonaModal}
-            title="Authenticate with a local development persona (ALICE_ADMIN, BOB_ADMIN, CHARLIE_OPERATOR, DANA_VIEWER)"
+            aria-label="Sign In (Dev)" title="Authenticate with a local development persona (ALICE_ADMIN, BOB_ADMIN, CHARLIE_OPERATOR, DANA_VIEWER)"
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#C9A24A]/40 bg-[#C9A24A]/10 hover:bg-[#C9A24A]/20 text-xs font-sans text-[#C9A24A] font-medium transition-colors focus:outline-none"
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -163,7 +154,7 @@ export const Header: React.FC = () => {
         {location.pathname !== '/new' && location.pathname !== '/investigations/new' && (
           <Link
             aria-label="New Investigation" to="/new"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-sans font-medium bg-[#3A6C96] hover:bg-[#457CAB] text-white transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-sans font-medium shell-primary text-white transition-colors shadow-xs"
           >
             <PlusCircle className="w-3.5 h-3.5" />
             <span>New Investigation</span>

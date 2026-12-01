@@ -156,7 +156,7 @@ export const ChronologicalTimeline: React.FC<ChronologicalTimelineProps> = ({
       </div>
 
       {/* Timeline Track */}
-      <div className="relative border-l border-border-default ml-4 space-y-4 py-2">
+      <div className="chronology-rail relative border-l border-border-default ml-4 space-y-4 py-2">
         {!filtered.length && <p className="text-sm text-text-muted">No events match these filters.</p>}
         {filtered.map((evt, idx) => {
           const isError =

@@ -71,7 +71,7 @@ npm install
 ```
 
 ### 2. Configure Environment (Optional)
-By default, Vite proxies `/api` to `http://localhost:8080`. To override:
+Requests use same-origin `/api` by default. For a separate local backend, set `VITE_API_BASE_URL` to its origin. For a development reverse proxy, set `TRACEBACK_API_TARGET` instead. Local persona authentication requires a direct loopback connection.
 ```bash
 cp .env.example .env
 # Edit VITE_API_BASE_URL if your backend runs on a different port or host

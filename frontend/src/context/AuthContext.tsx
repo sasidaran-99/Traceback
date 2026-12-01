@@ -8,6 +8,7 @@ export const AUTH_PERSONA_STORAGE_KEY = 'traceback_auth_persona';
 
 export interface AuthContextType {
   user: AuthUser | null;
+  sessionRevision: number;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
@@ -22,6 +23,7 @@ export interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [sessionRevision, setSessionRevision] = useState(0);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       // Store token in client storage (sessionStorage)
       setAuthToken(response.token);
+      setSessionRevision(revision => revision + 1);
       try {
         if (typeof sessionStorage !== 'undefined') {
           sessionStorage.setItem(AUTH_PERSONA_STORAGE_KEY, persona);
@@ -145,12 +148,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // ignore
     }
     setUser(null);
+    setSessionRevision(revision => revision + 1);
     setError(null);
   }, []);
 
   const value = useMemo<AuthContextType>(
     () => ({
       user,
+      sessionRevision,
       isAuthenticated: !!user && !isTokenExpired(user.rawToken),
       isLoading,
       error,
@@ -161,7 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       openPersonaModal,
       closePersonaModal,
     }),
-    [user, isLoading, error, login, logout, clearError, isPersonaModalOpen, openPersonaModal, closePersonaModal]
+    [user, sessionRevision, isLoading, error, login, logout, clearError, isPersonaModalOpen, openPersonaModal, closePersonaModal]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

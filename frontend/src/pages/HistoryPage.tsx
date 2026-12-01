@@ -52,10 +52,10 @@ export const HistoryPage: React.FC = () => {
     return items.filter((inv) => {
       const matchesSearch =
         searchTerm.trim() === '' ||
-        inv.investigationId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        inv.serviceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (inv.primaryRootCause && inv.primaryRootCause.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (inv.topHypothesis?.summary && inv.topHypothesis.summary.toLowerCase().includes(searchTerm.toLowerCase()));
+        inv.investigationId.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
+        inv.serviceName.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
+        (inv.primaryRootCause && inv.primaryRootCause.toLowerCase().includes(searchTerm.trim().toLowerCase())) ||
+        (inv.topHypothesis?.summary && inv.topHypothesis.summary.toLowerCase().includes(searchTerm.trim().toLowerCase()));
 
       const matchesVerdict =
         verdictFilter === 'ALL' ||
@@ -138,7 +138,7 @@ export const HistoryPage: React.FC = () => {
           <div className="flex items-center gap-1.5 text-xs font-mono">
             <Filter className="w-3.5 h-3.5 text-muted" />
             <select
-              value={envFilter}
+              aria-label="Environment" value={envFilter}
               onChange={(e) => setEnvFilter(e.target.value)}
               className="px-2.5 py-1.5 rounded-md border border-line bg-canvas text-xs font-mono text-secondary focus:outline-none focus:border-[#7FA3C4]"
             >
@@ -156,7 +156,7 @@ export const HistoryPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-1 font-mono text-xs">
           {filterTabs.map((tab) => (
             <button
-              key={tab.id}
+              key={tab.id} aria-pressed={verdictFilter===tab.id}
               onClick={() => setVerdictFilter(tab.id)}
               className={`px-2.5 py-1 rounded-md transition-colors text-xs ${
                 verdictFilter === tab.id
@@ -181,6 +181,10 @@ export const HistoryPage: React.FC = () => {
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>Archive data unavailable</span>
         </div>
+      ) : !items.length && !index.incomplete ? (
+        <div className="ops-empty"><History size={26}/><h3>No archived investigations</h3>
+          <p>Completed investigations and their recorded verdicts appear here.</p>
+          <Link className="work-action" to="/new">Start an investigation</Link></div>
       ) : filtered.length === 0 ? (
         <div className="p-10 rounded-lg border border-line bg-surface text-center text-muted text-xs space-y-2">
           <p className="font-mono text-secondary">No investigations match your active filter criteria.</p>

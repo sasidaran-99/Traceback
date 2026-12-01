@@ -71,7 +71,7 @@ export const SettingsPage: React.FC = () => {
             <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-canvas border border-[#1F262E] font-mono text-xs">
               <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-[#4FA88A]' : 'bg-[#C86A6A]'}`} />
               <span className="font-semibold text-ink">
-                {isOnline ? 'ONLINE' : 'OFFLINE'}
+                {isChecking ? 'CHECKING' : isOnline ? 'ONLINE' : 'OFFLINE'}
               </span>
             </div>
           </div>
@@ -111,15 +111,15 @@ export const SettingsPage: React.FC = () => {
                 <Key className="w-5 h-5 text-link" />
                 <h3 className="text-sm font-semibold text-ink">Bifrost AI Gateway</h3>
               </div>
-              <Badge variant="blue">Model gateway</Badge>
+              <Badge variant="blue">Availability unverified</Badge>
             </div>
             <p className="text-xs text-secondary leading-relaxed font-sans">
-              Example deployment of an AI routing gateway (<code className="text-ink font-mono text-[11px]">http://localhost:8181/v1</code>) serving the Autonomous Agent. Authenticates via Virtual Key (<code className="text-ink font-mono text-[11px]">x-bf-vk</code>) with bounded retries and 180s timeout.
+              The backend may use Bifrost to generate an investigation narrative. Gateway availability and model configuration are not reported by the health endpoint.
             </p>
             <div className="text-[11px] font-mono text-muted bg-canvas p-2.5 rounded-lg border border-[#1F262E] space-y-1">
               <div className="flex items-center justify-between">
                 <span>Model / Provider:</span>
-                <span className="text-link font-semibold">Configured by the backend</span>
+                <span className="text-link font-semibold">Server-managed</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Credentials:</span>
@@ -162,7 +162,7 @@ export const SettingsPage: React.FC = () => {
                 <Search className="w-5 h-5 text-link" />
                 <h3 className="text-sm font-semibold text-ink">Tavily Technical Research</h3>
               </div>
-              <Badge variant="blue">Isolated Sandbox</Badge>
+              <Badge variant="blue">Availability unverified</Badge>
             </div>
             <p className="text-xs text-secondary leading-relaxed font-sans">
               External web search agent providing authoritative documentation, bug tracker analysis, and vendor advisories without contaminating local evidence checksums.
@@ -195,11 +195,11 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {/* 3. Security & Safety Architectural Boundaries */}
-      <div className="bg-surface border border-line rounded-xl p-6 space-y-4">
-        <div className="flex items-center gap-2.5 text-[#4FA88A]">
+      <details className="api-reference bg-surface border border-line rounded-xl p-6 space-y-4">
+        <summary className="flex items-center gap-2.5 text-[#4FA88A]">
           <ShieldCheck className="w-5 h-5" />
-          <h2 className="text-base font-semibold text-ink">Security Architecture &amp; Credentials Policy</h2>
-        </div>
+          <span className="text-base font-semibold text-ink">Security Architecture &amp; Credentials Policy</span>
+        </summary>
         <p className="text-xs text-secondary leading-relaxed font-sans">
           TraceBack enforces a zero-trust model between the web browser and external AI/search providers:
         </p>
@@ -221,7 +221,7 @@ export const SettingsPage: React.FC = () => {
             <span className="leading-relaxed"><strong className="text-ink">Deterministic Fallback:</strong> If Bifrost or Tavily are unavailable, the engine falls back seamlessly to deterministic investigation.</span>
           </li>
         </ul>
-      </div>
+      </details>
 
       {/* 4. Authorized Repository Roots */}
       <div className="bg-surface border border-line rounded-xl p-6 space-y-3">

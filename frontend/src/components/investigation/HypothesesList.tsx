@@ -178,6 +178,11 @@ export const HypothesesList: React.FC<HypothesesListProps> = ({
                         >
                           {h.confidenceScore == null ? 'Unscored' : formatConfidence(h.confidenceScore)}
                         </span>
+                        {Number.isFinite(h.confidenceScore) && (
+                          <span className="candidate-score-track" aria-hidden="true">
+                            <i style={{width: Math.min(100, Math.max(0, h.confidenceScore * 100)) + '%'}}/>
+                          </span>
+                        )}
                       </td>
 
                       {/* Factor T */}

@@ -169,7 +169,7 @@ export const RemediationOperationsList: React.FC<RemediationOperationsListProps>
           {(!isAuthenticated || isAuthError) && (
             <button
               onClick={openPersonaModal}
-              className="px-3 py-1.5 rounded text-xs font-medium bg-[#3A6C96] hover:bg-[#457CAB] text-white transition-colors"
+              className="px-3 py-1.5 rounded text-xs font-medium shell-primary text-white transition-colors"
             >
               Sign In (Dev Persona)
             </button>
@@ -210,7 +210,7 @@ export const RemediationOperationsList: React.FC<RemediationOperationsListProps>
   }
 
   return (
-    <div className="space-y-4 font-sans select-none">
+    <div className="remediation-journal space-y-4 font-sans select-none">
       {/* Discovery Header / Stats Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-[#0E1216] border border-[#1F262E] text-xs">
         <div className="flex items-center gap-2">

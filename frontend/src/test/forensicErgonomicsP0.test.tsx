@@ -408,7 +408,7 @@ describe('Phase 2.54.2 — Core Forensic Workbench Ergonomics (P0 Remediation)',
       });
 
       // Verify the selected evidence card is highlighted and selected badge is present
-      expect(screen.getByText('SELECTED FROM CLAIM')).toBeInTheDocument();
+      expect(screen.getByText('SELECTED FROM HYPOTHESIS')).toBeInTheDocument();
       expect(screen.getAllByText('Database pool reduced from 20 to 2').length).toBeGreaterThanOrEqual(1);
     });
   });

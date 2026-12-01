@@ -237,7 +237,7 @@ export const DevPersonaModal: React.FC = () => {
                     className={`w-full py-1.5 px-3 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
                       isActive
                         ? 'bg-[#4FA88A]/10 border border-[#4FA88A]/30 text-[#4FA88A] cursor-default'
-                        : 'bg-[#3A6C96] hover:bg-[#457CAB] text-white shadow-xs'
+                        : 'shell-primary text-white shadow-xs'
                     }`}
                   >
                     {isActive ? (

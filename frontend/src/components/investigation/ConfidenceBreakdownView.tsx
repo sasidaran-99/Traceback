@@ -132,7 +132,7 @@ export const ConfidenceBreakdownView: React.FC<ConfidenceBreakdownViewProps> = (
       </div>
 
       {/* Breakdown Terms Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="score-factors grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {terms.map((term) => {
           const pct = Number.isFinite(term.value) ? Math.min(100, Math.max(0, (term.value / term.max) * 100)) : undefined;
 
