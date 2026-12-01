@@ -1,0 +1,82 @@
+.trace-instrument.trace-figure {
+  isolation:isolate; background:linear-gradient(140deg,#232722,#141713 75%);
+  border:1px solid #485044; border-radius:16px; box-shadow:0 28px 70px -36px #000, inset 0 1px #ffffff0c;
+}
+.trace-instrument.trace-figure figcaption {padding:13px 18px;color:#eff3e8;font-weight:600;border-color:#3c4138}
+.trace-instrument figcaption svg {color:#cef883}
+.trace-instrument.trace-figure figcaption small {color:#bac3b3;font:normal 12px var(--font-sans);letter-spacing:0;text-transform:none}
+.trace-field {background:radial-gradient(ellipse at 40% 45%,#3a4728 0,#232b1e 30%,#191d17 73%); overflow:hidden}
+.trace-map {display:block;width:100%;height:auto;overflow:visible}
+.map-register,.map-ghost,.map-route,.map-counter path {fill:none}
+.map-register {stroke:#89977e;stroke-width:1}
+.map-ghost {stroke:#9cbf76;opacity:.19;stroke-width:1}
+.map-route {--route:#ceef83;stroke:var(--route);stroke-width:2;opacity:.48;transition:opacity .5s}
+.map-route[data-revealed=true] {opacity:1}
+.map-route.route-2 {--route:#f1b380}
+.map-route.route-4 {--route:#ecae99;stroke-dasharray:3 5}
+.map-route.route-5,.map-route.route-6 {--route:#cbd7b5}
+.map-labels {font:13px var(--font-mono);fill:#d5dfc9;paint-order:stroke;stroke:#20261b;stroke-width:3}
+.map-commits {fill:#273021;stroke:#a5b28f;stroke-width:1.3}
+.map-packet {display:none;stroke:#f4ffca;stroke-width:3;stroke-dasharray:4 96}
+.trace-instrument[data-running=true] .map-packet {display:block;animation:trace-sweep 3s linear infinite}
+@keyframes trace-sweep {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.map-counter circle {fill:#1e2019;stroke:#e9a98d;stroke-width:2}
+.map-counter path {stroke:#e9a98d;stroke-width:1.5}
+.map-node {cursor:pointer}
+.node-aura {opacity:0;fill:#d0fa7424;stroke:#c3e981;stroke-width:.8;transition:opacity .25s}
+.node-body {fill:#27341f;stroke:#c9dcad;stroke-width:2}
+.node-core {fill:#dde9c8}
+.map-node[data-selected=true] .node-body {fill:#c9f678;stroke:#efffd6}
+.map-node[data-selected=true] .node-core {fill:#405125}
+.map-node[data-selected=true] .node-aura,.map-node:hover .node-aura,.map-node:focus-visible .node-aura {opacity:1}
+.trace-instrument .stage-strip {flex-wrap:nowrap;background:#191d17;border-color:#3c4336}
+.trace-instrument .stage-strip button {min-width:0;min-height:37px;font:500 12px var(--font-sans);color:#c2cbb9;transition:background .2s,color .2s}
+.trace-instrument .stage-strip button[aria-pressed=true] {background:#303a24;color:#d2f59f}
+.trace-instrument .trace-caption {position:relative;display:grid;grid-template-columns:1fr auto;gap:12px;padding:15px 18px;min-height:128px}
+.trace-reading code,.chapter-artifact code {font:500 11px/1.4 var(--font-mono);letter-spacing:.04em;color:#d0e9ad}
+.trace-instrument .trace-caption h3 {font-size:19px;line-height:1.35}
+.trace-instrument .trace-caption p {font-size:14px;line-height:1.45;color:#c0c7bb}
+.trace-reading,.chapter-artifact-body {animation:trace-uncover .35s ease-out both}
+@keyframes trace-uncover {from{clip-path:inset(0 0 100% 0);transform:translateY(3px)}to{clip-path:inset(0);transform:translateY(0)}}
+.trace-instrument .trace-controls {gap:0;align-self:start;margin:0;background:#252b21;border:1px solid #404738;border-radius:7px}
+.trace-instrument .trace-controls button {min-width:26px;min-height:29px;display:grid;place-items:center;border-radius:5px;color:#cbd2c4;padding:4px}
+.trace-instrument .trace-controls button:hover {background:#39432f;color:#edffc7}
+.chapter-artifact {max-width:420px;margin-top:24px;border:1px solid #3d4637;border-radius:10px;overflow:hidden;background:linear-gradient(125deg,#20271c,#171a16);box-shadow:0 12px 36px -24px black}
+.chapter-artifact header,.chapter-artifact header>span {display:flex;align-items:center;gap:8px}
+.chapter-artifact header {justify-content:space-between;padding:10px 15px;background:#ffffff04;border-bottom:1px solid #394034;font-size:13px}
+.chapter-artifact header svg {color:#cbef98}.chapter-artifact header small {color:#b3bda9}
+.chapter-artifact-body {padding:14px;min-height:119px}
+.chapter-artifact-body pre {font:13px/1.6 var(--font-mono);margin-top:6px}
+.chapter-artifact-body del,.chapter-artifact-body ins {display:block;padding:2px 8px;text-decoration:none}
+.chapter-artifact-body ins {color:#d5f4a8;background:#334325}.chapter-artifact-body del {color:#efbbab;background:#3c2b25}
+.chapter-artifact-body p {margin:.4rem 0;font-size:15px}
+.chapter-caveat,.chapter-edge span {font-size:12px;color:#c8cfc1}
+.chapter-edge {display:flex;align-items:center;gap:9px;padding:8px 0;font-size:14px}
+.chapter-edge i {width:24px;flex:none;border-top:2px solid #c2df92}
+.chapter-edge.counter i {border-color:#d7a288;border-top-style:dashed}
+.chapter-edge span {margin-left:auto}
+@media(max-width:580px){
+  .trace-instrument .stage-strip {display:grid;grid-template-columns:repeat(3,1fr)}
+  .trace-instrument .stage-strip button {min-height:34px}
+  .trace-instrument .trace-caption {grid-template-columns:1fr;padding:14px;min-height:151px;gap:8px}
+  .trace-instrument .trace-controls {justify-self:end}
+  .trace-instrument .trace-controls button {min-width:32px;min-height:32px}
+  .map-labels {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .trace-instrument .map-packet {display:none!important}
+  .map-route,.node-aura,.trace-reading,.chapter-artifact-body {animation:none;transition:none}
+}
+.trace-instrument {container-type:inline-size}
+@container(max-width:470px) {
+  .trace-instrument .stage-strip {display:grid;grid-template-columns:repeat(3,1fr)}
+  .trace-instrument .trace-caption {grid-template-columns:1fr;gap:8px}
+  .trace-instrument .trace-controls {justify-self:end}
+}
+.map-crosshair {pointer-events:none;transition:transform .35s ease}
+.map-crosshair path {stroke:#ccdd9b;stroke-width:.8;stroke-dasharray:2 4;opacity:.6}
+.map-crosshair rect {fill:#28331e;stroke:#75894f;stroke-width:.8}
+.map-crosshair text {fill:#def5b3;font:11px var(--font-mono)}
+.map-glyph {color:#e0edcd;pointer-events:none}
+.map-node[data-selected=true] .map-glyph {color:#263812}
+@media(prefers-reduced-motion:reduce){.map-crosshair {transition:none}}

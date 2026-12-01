@@ -84,7 +84,7 @@ export const LandingNavbar: React.FC = () => {
       <div className="flex items-center gap-3">
         {/* Engine Status Indicator - Solid dot, neutral text, no glow */}
         <div
-          title={`TraceBack Backend: ${isOnline ? 'ONLINE' : 'OFFLINE'} on port 8080`}
+          title={`TraceBack Backend: ${isOnline ? 'ONLINE' : 'OFFLINE'}`}
           className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-md border border-line bg-surface font-mono text-[11px]"
         >
           <span
