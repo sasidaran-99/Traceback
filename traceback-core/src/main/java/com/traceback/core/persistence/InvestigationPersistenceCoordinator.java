@@ -167,6 +167,8 @@ public class InvestigationPersistenceCoordinator {
         // 1. Investigation entity
         InvestigationEntity entity = persistenceMapper.toEntity(result, repositoryPath);
         investigationRepository.save(entity);
+        // The child entities carry UUIDs instead of JPA associations.
+        investigationRepository.flush();
 
         // 2. Evidence items (strict genuine/global checks)
         if (evidenceRepository != null && result.evidenceItems() != null) {

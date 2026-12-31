@@ -112,7 +112,7 @@ class Phase239BifrostRuntimeIntegrationTest {
                 """);
         doReturn(mockResponse).when(mockHttp).send(any(), any());
 
-        String secretVirtualKey = "sk-bf-99af1cf5-6400-4698-9b44-4b23bf53fa65";
+        String secretVirtualKey = "sk-bf-test-only-placeholder-0000";
         BifrostConfig config = new BifrostConfig("http://localhost:8181/v1", secretVirtualKey, "gemini-3.8-flash", Duration.ofSeconds(180), 2);
         DefaultBifrostClient client = new DefaultBifrostClient(config, mockHttp, objectMapper);
 
@@ -124,8 +124,8 @@ class Phase239BifrostRuntimeIntegrationTest {
         HttpRequest request = captor.getValue();
         assertThat(request.headers().firstValue("x-bf-vk")).contains(secretVirtualKey);
         assertThat(request.headers().firstValue("Authorization")).isEmpty();
-        assertThat(config.maskedApiKey()).isEqualTo("sk-bf-...fa65");
-        assertThat(config.maskedApiKey()).doesNotContain("99af1cf5-6400");
+        assertThat(config.maskedApiKey()).isEqualTo("sk-bf-...0000");
+        assertThat(config.maskedApiKey()).doesNotContain("test-only-placeholder");
     }
 
     @Test

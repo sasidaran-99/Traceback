@@ -8,13 +8,13 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 
 /**
- * JUnit 5 condition that verifies whether PostgreSQL is reachable on localhost:5432
+ * JUnit 5 condition that verifies whether PostgreSQL is reachable at the configured test endpoint
  * before running integration tests against the live database.
  */
 public class PostgreSqlAvailableCondition implements ExecutionCondition {
 
-    private static final String HOST = "localhost";
-    private static final int PORT = 5432;
+    private static final String HOST = System.getenv().getOrDefault("DB_HOST", "localhost");
+    private static final int PORT = Integer.parseInt(System.getenv().getOrDefault("DB_PORT", "5432"));
     private static final int TIMEOUT_MS = 1500;
 
     @Override

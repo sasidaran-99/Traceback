@@ -58,7 +58,7 @@ export const Sidebar: React.FC = () => {
           const Icon = item.icon;
           return (
             <NavLink
-              key={item.to}
+              key={item.to} title={item.label} aria-label={item.label}
               to={item.to}
               end={item.to === '/' || item.to === '/dashboard'}
               className={({ isActive }) =>

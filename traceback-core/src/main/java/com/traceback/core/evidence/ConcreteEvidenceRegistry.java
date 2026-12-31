@@ -47,7 +47,7 @@ public class ConcreteEvidenceRegistry implements EvidenceRegistry {
     }
 
     @Override
-    public EvidenceItem registerItem(EvidenceItem item, UUID explicitInvestigationId) {
+    public EvidenceItem cacheItem(EvidenceItem item, UUID explicitInvestigationId) {
         if (item == null || item.evidenceId() == null) {
             throw new IllegalArgumentException("Cannot register null evidence item or item with null ID");
         }
@@ -70,7 +70,15 @@ public class ConcreteEvidenceRegistry implements EvidenceRegistry {
         }
         legacyItemsById.put(scopedItem.evidenceId(), scopedItem);
 
-        // Durable persistence if repository is active
+        return scopedItem;
+    }
+
+    @Override
+    public EvidenceItem registerItem(EvidenceItem item, UUID explicitInvestigationId) {
+        EvidenceItem scopedItem = cacheItem(item, explicitInvestigationId);
+        UUID invId = explicitInvestigationId != null ? explicitInvestigationId : extractInvestigationId(scopedItem);
+
+        // Standalone registrations still support write-through persistence.
         if (evidenceRepository != null && invId != null) {
             boolean isGenuineActive = scopedItem.isGenuinelyCollectedFor(invId);
             boolean isGlobal = scopedItem.isGlobal() || "GLOBAL".equalsIgnoreCase(String.valueOf(scopedItem.metadata().get("investigationId")));

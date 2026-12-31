@@ -27,11 +27,6 @@ import com.traceback.core.validation.InvestigationClaim;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
@@ -43,42 +38,18 @@ import static org.mockito.Mockito.mock;
 
 /**
  * Phase 2.39: Real Live Bifrost to Google Gemini End-to-End Inference Verification.
- * Connects directly to local Bifrost (http://localhost:8181/v1) using the x-bf-vk Virtual Key.
- * Executes live inference against gemini-3.8-flash and validates response handling and agent report integration.
+ * Runs only when TRACEBACK_LIVE_BIFROST=true using the environment configuration.
+ * Executes live inference against the configured model and validates response handling and agent report integration.
  * In-memory only: NO database writes to traceback_db or any other database.
  */
 class Phase239RealLiveBifrostInferenceTest {
 
+    @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named = "TRACEBACK_LIVE_BIFROST", matches = "(?i)true")
     @Test
     @DisplayName("Live TraceBack -> Bifrost -> Google Gemini inference verification")
     void testRealLiveBifrostGeminiInference() throws Exception {
-        String apiKey = System.getenv("BIFROST_API_KEY");
-        if (apiKey == null || apiKey.isBlank()) {
-            apiKey = "sk-bf-99af1cf5-6400-4698-9b44-4b23bf53fa65";
-        }
-
-        // 1. Verify Bifrost port 8181 is reachable
-        HttpClient healthClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
-        try {
-            HttpResponse<String> rootResp = healthClient.send(
-                    HttpRequest.newBuilder().uri(URI.create("http://localhost:8181/")).GET().build(),
-                    HttpResponse.BodyHandlers.ofString()
-            );
-            assertThat(rootResp.statusCode()).isEqualTo(200);
-        } catch (Exception e) {
-            System.out.println("Bifrost on port 8181 is not reachable, skipping live inference test: " + e.getMessage());
-            return;
-        }
-
-        // 2. Initialize DefaultBifrostClient with real gateway settings
-        BifrostConfig liveConfig = new BifrostConfig(
-                "http://localhost:8181/v1",
-                apiKey,
-                "gemini-3.8-flash",
-                Duration.ofSeconds(180),
-                2
-        );
-
+        BifrostConfig liveConfig = BifrostConfig.fromEnvironment();
+        assertThat(liveConfig.apiKey()).as("Set BIFROST_API_KEY for live inference").isNotBlank();
         DefaultBifrostClient client = new DefaultBifrostClient(liveConfig);
         assertThat(client.isAvailable()).isTrue();
 
@@ -149,15 +120,8 @@ class Phase239RealLiveBifrostInferenceTest {
                 mock(InvestigationService.class)
         );
 
-        System.out.println("Dispatching real Bifrost request to http://localhost:8181/v1/chat/completions (model=gemini-3.8-flash)...");
-        long start = System.currentTimeMillis();
         InvestigationAgentReport report = agent.investigate(invResult);
-        long elapsed = System.currentTimeMillis() - start;
 
-        System.out.println(String.format("Live inference completed in %.2f seconds", elapsed / 1000.0));
-        System.out.println("Report Summary: " + report.summary());
-        System.out.println("AI Reasoning: " + report.aiReasoningSummary());
-        System.out.println("Final Status: " + report.finalStatus());
 
         // 5. Verify assertions on live response
         assertThat(report.finalStatus()).isEqualTo(AgentInvestigationStatus.PROBABLE);
@@ -169,12 +133,8 @@ class Phase239RealLiveBifrostInferenceTest {
                 .orElseThrow();
 
         String status = (String) bifrostStep.metadata().get("status");
-        assertThat(status).isIn("SUCCESS", "REQUEST_FAILURE");
-        if ("SUCCESS".equals(status)) {
-            assertThat(bifrostStep.metadata().get("model")).isEqualTo("gemini-3.8-flash");
-            System.out.println("Bifrost LLM inference succeeded!");
-        } else {
-            System.out.println("Bifrost upstream returned transient error (" + bifrostStep.metadata().get("error") + "); deterministic fallback successfully preserved investigation.");
-        }
+        assertThat(status).as("Live inference must succeed independently of deterministic fallback")
+                .isEqualTo("SUCCESS");
+        assertThat(bifrostStep.metadata().get("model")).isEqualTo(liveConfig.model());
     }
 }

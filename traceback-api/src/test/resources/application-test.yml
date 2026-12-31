@@ -28,6 +28,7 @@ logging:
 
 traceback:
   security:
+    allowed-repo-roots: ${java.io.tmpdir}
     jwt:
       issuer: https://auth.traceback.test
       audience: traceback-api

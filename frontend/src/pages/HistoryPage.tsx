@@ -30,6 +30,7 @@ export const HistoryPage: React.FC = () => {
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
+  const [expanded,setExpanded]=useState<string|null>(null);
   const [verdictFilter, setVerdictFilter] = useState('ALL');
   const [envFilter, setEnvFilter] = useState('ALL');
 
@@ -79,6 +80,7 @@ export const HistoryPage: React.FC = () => {
     { id: 'PROBABLE', label: 'Probable' },
     { id: 'INSUFFICIENT_EVIDENCE', label: 'Insufficient Evidence' },
     { id: 'PENDING', label: 'Pending' },
+    { id: 'FAILED', label: 'Failed' },
   ];
 
   return (
@@ -289,11 +291,15 @@ export const HistoryPage: React.FC = () => {
                           {/* Leading Root-Cause */}
                           <td data-label="Suspected cause" className="py-2.5 px-4 max-w-sm">
                             <p
-                              className="line-clamp-2 text-secondary font-sans text-xs leading-snug"
+                              className={expanded===inv.investigationId?'text-secondary text-xs':'line-clamp-2 text-secondary font-sans text-xs leading-snug'}
                               title={cleanRootCause}
                             >
                               {cleanRootCause}
                             </p>
+                            {cleanRootCause.length>80 && <button className="text-link" aria-expanded={expanded===inv.investigationId}
+                              onClick={event=>{event.stopPropagation();setExpanded(expanded===inv.investigationId?null:inv.investigationId);}}>
+                              {expanded===inv.investigationId?'Show less':'Show full'}
+                            </button>}
                           </td>
 
                           {/* Candidate Score */}

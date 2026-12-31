@@ -21,11 +21,13 @@ function evidenceEdges(supports?: string[], against?: string[], references?: str
 
 const pageSize = 5;
 
-export function EvidenceRelationships({claims, hypotheses, evidence, selectedId, onSelect}: {
+export function EvidenceRelationships({claims, hypotheses, evidence, selectedId, onSelect, inspectClaim, inspectHypothesis}: {
   claims: InvestigationClaim[];
   hypotheses: HypothesisResponse[];
   evidence: EvidenceItem[];
   selectedId?: string;
+  inspectClaim?: (claim: InvestigationClaim)=>void;
+  inspectHypothesis?: (hypothesis: HypothesisResponse)=>void;
   onSelect: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -35,15 +37,15 @@ export function EvidenceRelationships({claims, hypotheses, evidence, selectedId,
   const inventory = useMemo(() => new Map(evidence.map(item => [item.evidenceId, item])), [evidence]);
   const records = useMemo(() => [
     ...claims.map(c => ({
-      key: 'claim-' + c.claimId, id: c.claimId, label: c.statement, kind: 'Claim',
+      key: 'claim-' + c.claimId, id: c.claimId, label: c.statement, kind: 'Claim', status:c.status, inspect:inspectClaim && (()=>inspectClaim(c)),
       edges: evidenceEdges(c.supportingEvidenceIds, c.contradictingEvidenceIds),
     })),
     ...hypotheses.map((h, i) => ({
       key: 'hyp-' + (h.id ?? h.hypothesisId ?? i), id: h.id ?? h.hypothesisId,
-      label: h.summary, kind: 'Hypothesis',
+      label: h.summary, kind: 'Hypothesis', status:h.status, inspect:inspectHypothesis && (()=>inspectHypothesis(h)),
       edges: evidenceEdges(h.supportingEvidenceIds, h.contradictingEvidenceIds, h.evidenceIds),
     })),
-  ].filter(record => record.edges.length), [claims, hypotheses]);
+  ].filter(record => record.edges.length), [claims, hypotheses, inspectClaim, inspectHypothesis]);
   const record = records.find(r => r.key === selection) ?? records[0];
   if (!record) return null;
 
@@ -61,8 +63,14 @@ export function EvidenceRelationships({claims, hypotheses, evidence, selectedId,
           {records.map(r => <option key={r.key} value={r.key}>{r.kind} · {r.label}</option>)}
         </select>
       </label>
+      <div className="edge-summary">{(['Supports','Contradicts','References'] as const).map(relation=>
+        <span key={relation} data-relation={relation}>{relation} · {record.edges.filter(edge=>edge.relation===relation).length}</span>
+      )}</div>
       <div className="map-canvas" key={record.key + '-' + currentPage}>
-        <div className="map-origin"><GitFork size={18}/><strong>{record.kind}</strong>{record.id && <code>{record.id}</code>}<p>{record.label}</p></div>
+        <div className="map-origin"><GitFork size={18}/><strong>{record.kind}</strong>{record.id && <code>{record.id}</code>}<p>{record.label}</p>
+          {record.status && <small>{record.status.replace(/_/g,' ')}</small>}
+          {record.inspect && <button type="button" onClick={record.inspect}>Inspect {record.kind.toLowerCase()} →</button>}
+        </div>
         <svg className="map-wires" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
           {visible.map(({id, relation}, i) => {
             const y = 100 * (i + .5) / visible.length;

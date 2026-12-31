@@ -52,10 +52,11 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
 
   // Format relative timestamp
   const getRelativeTime = (iso?: string | null) => {
-    if (!iso) return 'Recent';
+    if (!iso || !Number.isFinite(Date.parse(iso))) return 'Time unavailable';
     try {
       const ms = Date.now() - new Date(iso).getTime();
       const mins = Math.floor(ms / 60000);
+      if (ms < 0) return formatDate(iso);
       if (mins < 1) return 'Just now';
       if (mins < 60) return `${mins}m ago`;
       const hrs = Math.floor(mins / 60);
@@ -123,7 +124,7 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
             Recent Failure Investigations
           </h3>
           <p className="text-[11px] text-muted mt-0.5">
-            Persisted records from completed investigations
+            Persisted records from completed investigations and pending runs · Up to 10 matches
           </p>
         </div>
 
@@ -150,6 +151,7 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
             { id: 'CONFIRMED', label: 'Confirmed', count: items.filter((i) => i.verdict === 'CONFIRMED').length },
             { id: 'PROBABLE', label: 'Probable', count: items.filter((i) => i.verdict === 'PROBABLE').length },
             { id: 'INSUFFICIENT_EVIDENCE', label: 'Insufficient', count: items.filter((i) => i.verdict === 'INSUFFICIENT_EVIDENCE').length },
+            { id: 'FAILED', label: 'Failed', count: items.filter(i => i.verdict === 'FAILED').length },
             { id: 'PENDING', label: 'Pending', count: items.filter((i) => i.verdict === 'PENDING' || i.verdict === 'REPORT_PENDING').length },
           ].map((tab) => (
             <button
@@ -306,7 +308,7 @@ export const RecentInvestigations: React.FC<RecentInvestigationsProps> = ({
                         {cleanRootCause.length > 90 && (
                           <button
                             type="button"
-                            onClick={(e) => toggleRowExpansion(inv.investigationId, e)}
+                            aria-expanded={isExpanded} onClick={(e) => toggleRowExpansion(inv.investigationId, e)}
                             className="text-[10px] text-link hover:text-ink mt-0.5 inline-flex items-center gap-0.5"
                           >
                             <span>{isExpanded ? 'Show less' : 'Show full'}</span>

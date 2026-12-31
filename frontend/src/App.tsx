@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Menu, X } from 'lucide-react';
 import { Modal } from './components/shared/Modal';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './components/layout/Sidebar';
@@ -15,6 +15,7 @@ import { DevPersonaModal } from './components/auth/DevPersonaModal';
 
 export const WorkbenchLayout: React.FC = () => {
   const [menu, setMenu] = useState(false);
+  const [compact,setCompact] = useState(false);
   const { sessionRevision } = useAuth();
   const { pathname } = useLocation();
   const isForm = ['/new', '/investigations/new'].includes(pathname);
@@ -28,13 +29,16 @@ export const WorkbenchLayout: React.FC = () => {
   }, [menu]);
   return (
     <div className="workbench-shell flex h-screen bg-canvas text-ink overflow-hidden font-sans">
-      <div className="desktop-nav"><Sidebar /></div>
+      <div className="desktop-nav" data-compact={compact}><Sidebar /></div>
       {menu && <Modal drawer label="Workbench navigation" onClose={() => setMenu(false)}>
         <button className="drawer-close" aria-label="Close navigation" onClick={() => setMenu(false)}><X /></button>
         <div onClick={event => { if ((event.target as Element).closest('a')) setMenu(false); }}><Sidebar /></div>
       </Modal>}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="shell-header"><button className="mobile-menu" aria-label="Open navigation" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={19} /></button><Header /></div>
+        <div className="shell-header">
+          <button className="rail-toggle" aria-label={compact?'Expand sidebar':'Collapse sidebar'} aria-expanded={!compact} onClick={()=>setCompact(!compact)}>
+            {compact?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}
+          </button><button className="mobile-menu" aria-label="Open navigation" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={19} /></button><Header /></div>
         <main id="workspace" className="flex-1 overflow-y-auto px-6 py-6 md:px-8 md:py-6">
           <Outlet key={isForm ? 'launch' : sessionRevision} />
         </main>

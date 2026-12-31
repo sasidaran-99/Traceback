@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { matchesSlice, type Slice } from '../components/dashboard/ActivityBreakdown';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ChevronRight, FolderGit2, RefreshCw } from 'lucide-react';
 import { StatsOverview, needsAttention } from '../components/dashboard/StatsOverview';
@@ -13,7 +14,9 @@ export function DashboardPage() {
   const { openPersonaModal, isAuthenticated } = useAuth();
   const [verdictFilter, setVerdictFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const attention = index.items.filter(needsAttention);
+  const [selection,select]=useState<Slice|null>(null);
+  const matches=index.items.filter(item=>matchesSlice(item,selection));
+  const attention = index.items.filter(item=>needsAttention(item)||item.verdict==='INSUFFICIENT_EVIDENCE');
   const failures = index.sources.filter(source=>source.resource.message);
   const forbidden = failures.some(({resource})=>resource.status === 'forbidden');
   return <div className="triage-workspace">
@@ -29,13 +32,16 @@ export function DashboardPage() {
       {failures.map(({label,resource})=><div key={label}><span>{label}</span> <span>{resource.message}</span>
         <button className="shell-secondary" onClick={resource.retry}>Retry {label.toLowerCase()}</button></div>)}
     </section>}
-    {!index.incomplete && <StatsOverview authoritativeItems={index.items} hideFlaggedSection activeVerdictFilter={verdictFilter} onSelectVerdictFilter={setVerdictFilter}/>}
+    {!index.incomplete && <StatsOverview selection={selection} select={select} authoritativeItems={index.items} hideFlaggedSection activeVerdictFilter={verdictFilter} onSelectVerdictFilter={setVerdictFilter}/>}
     {attention.length>0 && <details className="ops-attention"><summary><AlertTriangle size={16}/>
       <strong>Needs attention</strong><span>{attention.length} to review</span><ChevronRight size={16}/></summary>
       {attention.map(item=><Link key={item.investigationId} to={`/investigations/${item.investigationId}`}>
-        {item.serviceName}<VerdictBadge verdict={item.verdict} size="sm"/><span>Review dossier</span></Link>)}
+        <span>{item.serviceName} · <code>{item.investigationId.slice(0,8)}</code></span><VerdictBadge verdict={item.verdict} size="sm"/><span>Review dossier</span></Link>)}
     </details>}
-    {!!index.items.length && <RecentInvestigations authoritativeItems={index.items} verdictFilter={verdictFilter}
+    {selection && <button className="shell-secondary slice-clear" onClick={()=>select(null)}>
+      {selection.group} · {selection.value} ({matches.length}) × Clear filter
+    </button>}
+    {!!matches.length && <RecentInvestigations authoritativeItems={matches} verdictFilter={verdictFilter}
       onVerdictFilterChange={setVerdictFilter} searchQuery={searchQuery} onSearchQueryChange={setSearchQuery}/>}
     {!index.incomplete && !index.items.length && <div className="ops-empty"><FolderGit2 size={28}/>
       <h3>No investigations recorded yet</h3><p>Start with a Git repository and a failure log or stack trace.</p>

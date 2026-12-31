@@ -455,6 +455,8 @@ const CaseFile = ({ id }: { id: string }) => {
               <div className="space-y-5">
                  {previousSection && <button className="back-link" onClick={() => { setActiveTab(previousSection); setPreviousSection(undefined); }}>← Return to {previousSection}</button>}
                 <EvidenceRelationships claims={claims} hypotheses={hypotheses} evidence={evidenceItems}
+                  inspectClaim={item=>inspect({type:'claim',item})}
+                  inspectHypothesis={item=>inspect({type:'hypothesis',item})}
                   selectedId={selectedEvidenceId ?? undefined} onSelect={id => handleSelectEvidence(id, true)} />
                 <EvidenceExplorer
                   evidenceItems={evidenceItems}
