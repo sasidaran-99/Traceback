@@ -178,7 +178,7 @@ export const SettingsPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <Database className="w-5 h-5 text-[#4FA88A]" />
-                <h3 className="text-sm font-semibold text-ink">PostgreSQL 15 &amp; Flyway</h3>
+                <h3 className="text-sm font-semibold text-ink">PostgreSQL &amp; Flyway</h3>
               </div>
               <Badge variant="green">Schema migrations</Badge>
             </div>

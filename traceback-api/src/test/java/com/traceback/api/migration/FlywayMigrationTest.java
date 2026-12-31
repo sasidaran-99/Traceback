@@ -45,10 +45,10 @@ class FlywayMigrationTest {
     }
 
     @Test
-    @DisplayName("Flyway migrations should execute and apply V1, V2, V3, V4, and V5 schema successfully")
+    @DisplayName("Flyway migrations should execute and apply the schema through V7 successfully")
     void flywayMigrationShouldApplySuccessfully() throws Exception {
         assertThat(flyway.info().applied()).isNotEmpty();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
 
         List<String> tableNames = new ArrayList<>();
         List<String> agentReportColumns = new ArrayList<>();

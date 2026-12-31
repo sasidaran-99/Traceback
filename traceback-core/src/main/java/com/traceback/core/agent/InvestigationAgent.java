@@ -107,7 +107,7 @@ public class InvestigationAgent {
         // Ensure all evidence items from deterministic result are available in the active registry
         if (result.evidenceItems() != null) {
             for (EvidenceItem item : result.evidenceItems()) {
-                evidenceRegistry.registerItem(item, invId);
+                evidenceRegistry.cacheItem(item, invId);
             }
         }
 

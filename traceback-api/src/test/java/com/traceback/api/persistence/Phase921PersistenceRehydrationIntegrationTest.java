@@ -114,7 +114,7 @@ class Phase921PersistenceRehydrationIntegrationTest {
     @DisplayName("Flyway V3+ migration should apply successfully on PostgreSQL 16+ with new agent report columns")
     void shouldVerifyFlywayV3AppliedWithAgentReportColumns() throws Exception {
         assertThat(flyway.info().applied()).isNotEmpty();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
 
         List<String> columns = new ArrayList<>();
         try (Connection conn = dataSource.getConnection()) {

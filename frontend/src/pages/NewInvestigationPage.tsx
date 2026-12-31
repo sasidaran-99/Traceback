@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Play,
-  Sparkles,
+  ScanLine,
   Server,
   Layers,
   AlertCircle,
@@ -134,8 +134,11 @@ export const NewInvestigationPage: React.FC = () => {
   const showRepoPathError =
     (hasAttemptedSubmit || repoPathTouched) && workflow === 'new' && !repositoryPath.trim();
 
+  const submitting = React.useRef(false);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setHasAttemptedSubmit(true);
     setErrorMessage(null);
     setIsSubmitting(true);
@@ -182,6 +185,7 @@ export const NewInvestigationPage: React.FC = () => {
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : 'Investigation failed to start');
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   };
@@ -205,7 +209,7 @@ export const NewInvestigationPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-mono font-bold text-ink tracking-tight flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-link" />
+              <ScanLine className="w-5 h-5 text-link" />
               <span>Launch Failure Investigation</span>
 
             </h1>
@@ -362,7 +366,7 @@ export const NewInvestigationPage: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-[11px] text-muted font-sans leading-snug">
-                          Correlate runtime error logs, exception stack traces, and commits to determine root cause.
+                          Match logs or a stack trace to Git changes.
                         </p>
                       </button>
 
@@ -391,7 +395,7 @@ export const NewInvestigationPage: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-[11px] text-muted font-sans leading-snug">
-                          Investigate uncommitted repository modifications, missing tracked files, and directory anomalies without logs.
+                          Check uncommitted changes, missing files and directories.
                         </p>
                       </button>
                     </div>
@@ -412,8 +416,8 @@ export const NewInvestigationPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono font-medium text-ink flex items-center justify-between">
-                      <span>Local Git Repository Path</span>
+                    <label className="block text-xs font-mono font-medium text-ink flex flex-wrap items-center justify-between gap-2">
+                      <span className="shrink-0">Local Git Repository Path</span>
                       <span className="text-[11px] text-muted font-sans font-normal">
                         Absolute filesystem path on the machine running Spring Boot
                       </span>
@@ -516,7 +520,7 @@ export const NewInvestigationPage: React.FC = () => {
 
                   {/* Application Log Content Input */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-mono font-medium text-ink flex items-center justify-between">
+                    <label className="block text-xs font-mono font-medium text-ink flex flex-wrap items-center justify-between gap-2">
                       <span>
                         Application Log Content{' '}
                         {investigationMode === 'WORKING_TREE_FORENSICS' ? (
@@ -660,19 +664,24 @@ export const NewInvestigationPage: React.FC = () => {
         </div>
 
         {/* Right Column (Contextual Overview Panel): 4 cols */}
-        <div className="lg:col-span-4 sticky top-20">
-          <InvestigationOverviewPanel
-            serviceName={serviceName}
-            environment={environment}
+        <div className="lg:col-span-4 lg:sticky lg:top-0 self-start">
+          {workflow === 'existing' ? <div className="review-id">
+            <h2>Review and launch</h2><p>Existing investigation</p>
+            <code>{existingId.trim() || 'Enter an investigation ID'}</code>
+            <progress aria-label="Required inputs" value={isFormValid ? 1 : 0} max={1}/>
+            <p>{isFormValid ? 'Ready for re-analysis' : 'Awaiting ID'}</p>
+          </div> : <InvestigationOverviewPanel
+            serviceName={serviceName.trim() || 'order-service'}
+            environment={environment.trim() || 'production'}
             investigationMode={investigationMode}
             repositoryPath={repositoryPath}
-            windowMinutes={windowMinutes}
-            maxCommits={maxCommits}
+            windowMinutes={Number(windowMinutes) || 60}
+            maxCommits={Number(maxCommits) || 50}
             hasStackTrace={!!stackTrace.trim()}
             hasLogContent={!!logContent.trim()}
             onLoadHikariCP={loadHikariCPExample}
             onLoadPaymentRegression={loadPaymentRegressionExample}
-          />
+          />}
         </div>
       </div>
     </div>

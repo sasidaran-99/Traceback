@@ -103,3 +103,17 @@
 .candidate-score-track,.evidence-balance {display:block;height:4px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}
 .candidate-score-track i,.evidence-balance i {display:block;height:100%;background:var(--signal)}
 .evidence-balance {background:#d79a87}
+.case-workspace .edge-summary {display:flex;gap:14px;flex-wrap:wrap;padding:0 16px 12px;color:var(--text-secondary);font:12px var(--font-mono)}
+.edge-summary [data-relation=Supports] {color:var(--signal)}
+.edge-summary [data-relation=Contradicts] {color:var(--error)}
+.map-origin small {font:11px var(--font-mono);color:var(--link)}
+.map-origin button {justify-self:start;color:var(--signal);min-height:36px;font-size:13px;text-align:left}
+.map-origin button:hover {text-decoration:underline}
+#workspace .case-workspace .case-finding {border-left:3px solid var(--link);background:linear-gradient(120deg,#192622,var(--panel))}
+#workspace .case-workspace [role=tab]{min-height:40px}
+#workspace .case-workspace [role=tab][aria-selected=true]{background:#253320;color:var(--signal)}
+.case-workspace :is(pre,code) {overflow-wrap:anywhere;tab-size:2}
+.case-workspace pre {line-height:1.65;white-space:pre-wrap}
+.case-workspace [role=tabpanel] tbody tr:focus-within {background:var(--raised)}
+.case-inspector:has(button[aria-label="Close inspector and restore overview"])>div:first-of-type{border-color:var(--link)}
+@media(prefers-reduced-motion:no-preference){.case-workspace [role=tabpanel],.case-workspace details[open]>div{animation:reveal-record .22s ease-out}}

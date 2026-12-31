@@ -11,21 +11,21 @@
 
 @layer base {
   :root {
-    --trace-canvas: 16 20 22;
-    --trace-surface: 23 28 31;
-    --trace-raised: 32 39 42;
-    --trace-line: 53 64 69;
+    --trace-canvas: 12 16 14;
+    --trace-surface: 18 23 19;
+    --trace-raised: 24 31 26;
+    --trace-line: 51 63 54;
     --trace-ink: 238 241 237;
     --trace-secondary: 187 197 195;
     --trace-muted: 163 173 175;
-    --trace-signal: 196 238 131;
-    --trace-link: 145 207 203;
+    --trace-signal: 199 247 140;
+    --trace-link: 135 200 189;
 
     color-scheme: dark;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* TraceBack 2.0 Neutral Graphite Design Tokens */
+    /* TraceBack 2.0 Forensic Intelligence Design Tokens */
     --bg-app: rgb(var(--trace-canvas));
     --bg-sidebar: #0E1216;
     --bg-surface: rgb(var(--trace-surface));
@@ -43,8 +43,8 @@
     --action-hover: #457CAB;
 
     --success: #4FA88A;
-    --warning: #C9A24A;
-    --error: #C86A6A;
+    --warning: #EDBC77;
+    --error: #F2988B;
     --verdict-insufficient: #7C8796;
     --verdict-pending: #6E9CC4;
   }
@@ -72,7 +72,7 @@
     color: #E4E8EE;
   }
 
-  /* Neutral Graphite Scrollbar */
+  /* Forensic Intelligence Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;

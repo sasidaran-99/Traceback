@@ -242,6 +242,10 @@ public class InvestigationService {
     ) {
         Instant startTime = Instant.now();
         UUID investigationId = UUID.randomUUID();
+        // Correlation registers evidence before the parent exists. Stage it per run
+        // and let the coordinator commit parent and children in a single transaction.
+        EvidenceRegistry collected = persistenceCoordinator == null
+                ? evidenceRegistry : new ConcreteEvidenceRegistry();
 
         try (var ignored = InvestigationLoggingContext.withInvestigationId(investigationId)) {
             String svc = serviceName != null ? serviceName : "payment-service";
@@ -287,7 +291,7 @@ public class InvestigationService {
                 workingTreeSnapshot = workingTreeCollector.collectWorkingTree(repositoryPath);
                 if (workingTreeSnapshot != null && workingTreeSnapshot.hasChanges()) {
                     for (WorkingTreeEvidence wte : workingTreeSnapshot.changes()) {
-                        evidenceRegistry.registerItem(wte.toEvidenceItem(investigationId), investigationId);
+                        collected.registerItem(wte.toEvidenceItem(investigationId), investigationId);
                     }
                 }
             } catch (SecurityException | IllegalArgumentException e) {
@@ -304,7 +308,7 @@ public class InvestigationService {
         if (stackTrace != null && !stackTrace.isBlank()) {
             parsedStack = stackTraceParser.parse(stackTrace).orElse(null);
             if (parsedStack != null) {
-                evidenceRegistry.registerItem(EvidenceItem.create(
+                collected.registerItem(EvidenceItem.create(
                         "EVD-STACK-ROOT",
                         EvidenceType.STACK_TRACE,
                         "STACK_TRACE",
@@ -337,7 +341,7 @@ public class InvestigationService {
         }
 
         if (logEvidence != null && logEvidence.primaryErrorSignature() != null) {
-            evidenceRegistry.registerItem(EvidenceItem.create(
+            collected.registerItem(EvidenceItem.create(
                     "EVD-LOG-SIG",
                     EvidenceType.ERROR_SIGNATURE,
                     "LOG",
@@ -378,12 +382,12 @@ public class InvestigationService {
                 logEvidence,
                 parsedStack,
                 workingTreeSnapshot,
-                evidenceRegistry,
+                collected,
                 window
         );
 
         // 6. Assemble Result (Strictly investigation-scoped evidence)
-        List<EvidenceItem> allEvidence = evidenceRegistry.findByInvestigationId(investigationId);
+        List<EvidenceItem> allEvidence = collected.findByInvestigationId(investigationId);
         ParsedException primaryException = parsedStack != null ? parsedStack : (logEvidence != null ? logEvidence.primaryException() : null);
         int logErrors = logEvidence != null ? logEvidence.totalErrors() : 0;
         int totalErrors = logErrors > 0 ? logErrors : (parsedStack != null ? 1 : 0);
@@ -451,6 +455,9 @@ public class InvestigationService {
             result = result.withPersistenceStatus(false, "PERSISTENCE_FAILED");
         }
 
+        if (collected != evidenceRegistry) {
+            allEvidence.forEach(item -> evidenceRegistry.cacheItem(item, investigationId));
+        }
         investigationStore.put(investigationId, result);
 
         log.info("Investigation {} completed. Hypotheses: {}, Claims: {}, EvidenceSufficient: {}, PersistedDurable: {}",

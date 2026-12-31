@@ -28,7 +28,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.Files;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.lib.PersonIdent;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.io.TempDir;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -52,7 +58,7 @@ import static org.mockito.Mockito.when;
  * Runs in isolated Spring test profile ("test") against in-memory H2 (PostgreSQL mode).
  * Guaranteed zero interaction with traceback_db, traceback_test_db, traceback_audit_db, or TacitIQ.
  */
-@SpringBootTest(properties = "traceback.security.allowed-repo-roots=.,..,scratch,../scratch")
+@SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public class Phase234RealWorldInvestigationValidationTest {
@@ -75,18 +81,38 @@ public class Phase234RealWorldInvestigationValidationTest {
     @MockBean
     private TavilyResearchService tavilyService;
 
-    private static final Path VALIDATION_REPOS_ROOT = resolveReposRoot();
+    @TempDir
+    static Path repos;
 
-    private static Path resolveReposRoot() {
-        Path direct = Paths.get("scratch", "validation_repos").toAbsolutePath().normalize();
-        if (direct.toFile().exists()) {
-            return direct;
+    @BeforeAll
+    static void prepareScenarios() throws Exception {
+        scenario("scenario_a_npe", "UserService.java", "Remove address check",
+                "return user.getAddress().getCity();");
+        scenario("scenario_b_config", "application.properties", "Reduce database connection timeout",
+                "spring.datasource.hikari.connection-timeout=500");
+        scenario("scenario_c_commit", "OrderCalculator.java", "Change fee calculation",
+                "return total / quantity;");
+        scenario("scenario_d_database", "application.properties", "Change database port",
+                "spring.datasource.url=jdbc:postgresql://localhost:9999/orders");
+        scenario("scenario_e_insufficient", "notes.md", "Document worker", "Worker notes");
+    }
+
+    private static void scenario(String folder, String file, String message, String contents) throws Exception {
+        Path dir = Files.createDirectory(repos.resolve(folder));
+        try (Git git = Git.init().setDirectory(dir.toFile()).call()) {
+            commitFile(git, dir, "README.md", "Example service", "Initial documentation", "08:00");
+            commitFile(git, dir, file, contents, message, "10:10");
+            commitFile(git, dir, "README.md", "Example service notes", "Clarify documentation", "10:12");
         }
-        Path parent = Paths.get("..", "scratch", "validation_repos").toAbsolutePath().normalize();
-        if (parent.toFile().exists()) {
-            return parent;
-        }
-        return direct;
+    }
+
+    private static void commitFile(Git git, Path dir, String file, String text,
+                                   String message, String time) throws Exception {
+        Files.writeString(dir.resolve(file), text + "\n");
+        var author = new PersonIdent("Fixture", "fixture@example.invalid",
+                Instant.parse("2026-11-15T" + time + ":00Z"), ZoneOffset.UTC);
+        git.add().addFilepattern(file).call();
+        git.commit().setAuthor(author).setCommitter(author).setMessage(message).call();
     }
 
     @BeforeEach
@@ -127,7 +153,7 @@ public class Phase234RealWorldInvestigationValidationTest {
     @Test
     @DisplayName("Scenario A: Runtime Exception (NullPointerException in UserService)")
     void testScenarioA_RuntimeException() {
-        Path repoA = VALIDATION_REPOS_ROOT.resolve("scenario_a_npe");
+        Path repoA = repos.resolve("scenario_a_npe");
         assertThat(repoA.toFile()).exists();
 
         String stackTrace = """
@@ -189,7 +215,7 @@ public class Phase234RealWorldInvestigationValidationTest {
     @Test
     @DisplayName("Scenario B: Configuration Regression (Connection Timeout reduced to 500ms)")
     void testScenarioB_ConfigurationRegression() {
-        Path repoB = VALIDATION_REPOS_ROOT.resolve("scenario_b_config");
+        Path repoB = repos.resolve("scenario_b_config");
         assertThat(repoB.toFile()).exists();
 
         String logContent = """
@@ -235,7 +261,7 @@ public class Phase234RealWorldInvestigationValidationTest {
     @Test
     @DisplayName("Scenario C: Faulty Git Commit (Business Logic Exception in OrderCalculator)")
     void testScenarioC_FaultyGitCommit() {
-        Path repoC = VALIDATION_REPOS_ROOT.resolve("scenario_c_commit");
+        Path repoC = repos.resolve("scenario_c_commit");
         assertThat(repoC.toFile()).exists();
 
         String stackTrace = """
@@ -281,7 +307,7 @@ public class Phase234RealWorldInvestigationValidationTest {
     @Test
     @DisplayName("Scenario D: Database Failure (Connection Refused Port 9999 Misconfiguration)")
     void testScenarioD_DatabaseFailure() {
-        Path repoD = VALIDATION_REPOS_ROOT.resolve("scenario_d_database");
+        Path repoD = repos.resolve("scenario_d_database");
         assertThat(repoD.toFile()).exists();
 
         String logContent = """
@@ -320,7 +346,7 @@ public class Phase234RealWorldInvestigationValidationTest {
     @Test
     @DisplayName("Scenario E: Insufficient Evidence (Ambiguous log warning without stack trace or failure)")
     void testScenarioE_InsufficientEvidence() {
-        Path repoE = VALIDATION_REPOS_ROOT.resolve("scenario_e_insufficient");
+        Path repoE = repos.resolve("scenario_e_insufficient");
         assertThat(repoE.toFile()).exists();
 
         String logContent = """
@@ -355,7 +381,7 @@ public class Phase234RealWorldInvestigationValidationTest {
     @DisplayName("Part 4: Determinism & Reproducibility Across Repeated Execution")
     void testPart4_DeterminismAndReproducibility() {
         // Execute Scenario A twice with identical inputs
-        Path repoA = VALIDATION_REPOS_ROOT.resolve("scenario_a_npe");
+        Path repoA = repos.resolve("scenario_a_npe");
 
         String stackTrace = """
                 java.lang.NullPointerException: Cannot invoke "com.example.Address.getCity()" because the return value of "com.example.User.getAddress()" is null

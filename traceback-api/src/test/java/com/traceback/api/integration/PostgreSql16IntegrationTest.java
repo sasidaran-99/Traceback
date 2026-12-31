@@ -131,7 +131,7 @@ class PostgreSql16IntegrationTest {
     @DisplayName("Should apply Flyway migrations and create all core tables with JSONB columns")
     void shouldVerifyFlywaySchemaAndTables() throws Exception {
         assertThat(flyway.info().applied()).isNotEmpty();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
 
         List<String> tables = new ArrayList<>();
         try (Connection conn = dataSource.getConnection()) {

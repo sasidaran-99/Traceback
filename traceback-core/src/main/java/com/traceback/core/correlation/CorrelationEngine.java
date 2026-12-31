@@ -628,7 +628,9 @@ public class CorrelationEngine {
                         "3. Verify whether this configuration was active in production during the failure window via deployment/metrics history.";
             } else if (cand.hasStructuralOverlap()) {
                 summary = "Code regression in commit " + commit.shortSha() + " (\"" + commit.commitMessage() +
-                        "\"): modified file matches runtime crash stack frame. Available evidence supports code correlation, but does not independently establish active deployment timing.";
+                        "\"). " + cand.ruleMatchReasons().getOrDefault("RULE_B_STACK_TRACE_OVERLAP",
+                        "A modified file matches a runtime stack frame") +
+                        ". Verify that this revision was deployed when the failure occurred.";
                 verificationPlan = "1. Inspect git diff for commit " + commit.shortSha() + ".\n" +
                         "2. Run unit tests matching modified classes.\n" +
                         "3. Verify deployment logs and revert commit or deploy fix.";

@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.TestPropertySource;
 
 import java.util.List;
@@ -29,9 +30,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @ActiveProfiles("postgres-test")
 @TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:postgresql://localhost:5432/traceback_audit_db",
-        "DB_TEST_NAME=traceback_audit_db"
+        "spring.datasource.url=jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/traceback_test_db?currentSchema=claim_audit_fixture",
+        "spring.flyway.default-schema=claim_audit_fixture"
 })
+@Sql(scripts="/claim-revalidation.sql", executionPhase=Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 class Phase213Stage4ClaimRevalidationIntegrationTest {
 
     private static final UUID TARGET_INVESTIGATION_ID = UUID.fromString("7b9e9117-40da-47f6-a88b-32abc03dd059");
@@ -50,7 +52,7 @@ class Phase213Stage4ClaimRevalidationIntegrationTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("Stage 4 Integration: Execute real revalidateInvestigationClaims against PostgreSQL traceback_audit_db")
+    @DisplayName("Stage 4 Integration: Execute real revalidateInvestigationClaims against PostgreSQL claim_audit_fixture")
     void testRealStage4RevalidationAgainstPostgreSql() throws Exception {
         // Step 1: Record initial state of unrelated investigation
         List<ClaimEntity> unrelatedClaimsBefore = claimRepository.findByInvestigationId(UNRELATED_INVESTIGATION_ID);
@@ -88,7 +90,7 @@ class Phase213Stage4ClaimRevalidationIntegrationTest {
                 .count();
         assertThat(errorCount).isEqualTo(15);
 
-        // Step 6: Verify persisted ClaimEntity records in PostgreSQL traceback_audit_db
+        // Step 6: Verify persisted ClaimEntity records in PostgreSQL claim_audit_fixture
         List<ClaimEntity> persistedClaims = claimRepository.findByInvestigationId(TARGET_INVESTIGATION_ID);
         assertThat(persistedClaims).hasSize(17);
 

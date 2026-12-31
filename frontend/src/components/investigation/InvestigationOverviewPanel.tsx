@@ -35,12 +35,13 @@ export const InvestigationOverviewPanel: React.FC<InvestigationOverviewPanelProp
 }) => {
   const missingInputs: string[] = [];
   if (!repositoryPath.trim()) missingInputs.push('Repository path');
-  if (!serviceName.trim()) missingInputs.push('Service name');
-  if (!environment.trim()) missingInputs.push('Environment');
+
   if (investigationMode === 'RUNTIME_FAILURE' && !hasStackTrace && !hasLogContent) {
     missingInputs.push('Stack trace or logs');
   }
 
+  const required = investigationMode === 'RUNTIME_FAILURE' ? 2 : 1;
+  const complete = required - missingInputs.length;
   const isTelemetryReady = missingInputs.length === 0;
 
   const getRepoBasename = (path: string) => {
@@ -70,7 +71,10 @@ export const InvestigationOverviewPanel: React.FC<InvestigationOverviewPanelProp
           </span>
         </div>
 
-        {/* Explain Missing Inputs if not ready */}
+        <div className="review-progress">
+          <span>Review and launch</span><span>{complete} / {required} required inputs</span>
+          <progress aria-label="Required inputs" value={complete} max={required}/>
+        </div>
         {!isTelemetryReady && (
           <div className="p-2.5 rounded-lg bg-[#C9A24A]/10 border border-[#C9A24A]/30 text-[11px] text-[#E5A84B] flex items-start gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />

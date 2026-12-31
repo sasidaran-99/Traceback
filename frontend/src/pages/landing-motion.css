@@ -1,0 +1,156 @@
+/* The progress line tracks the page, independent of the example's playback. */
+.product-nav::after {
+  content:"";position:absolute;inset:auto 0 -1px;height:2px;transform-origin:left;
+  background:linear-gradient(90deg,var(--link),var(--signal));transform:scaleX(var(--read,0));
+}
+.hero-text em {position:relative;display:inline-block}
+.trace-underline {position:absolute;width:100%;top:94%;left:0;fill:none;stroke:var(--signal);stroke-width:1.5;opacity:.8}
+.hero-text h1 {margin-bottom:clamp(28px,2.7vw,43px)}
+.wave-pulses {stroke:var(--signal);stroke-width:1.6;stroke-dasharray:2 98;opacity:.72}
+.hero-scene {overflow:clip}
+.trace-scan {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.trace-field button {transition:transform .2s var(--ease),background .2s,border-color .2s,box-shadow .2s}
+.trace-field button[aria-pressed=true] {background:linear-gradient(130deg,#32482b,#1d2a1b)}
+.trace-field button[aria-pressed=true] svg {color:var(--signal)}
+.trace-controls div button[data-current=true]::before {height:4px}
+.hero-actions svg,.signal-action svg,.event-actions svg {transition:transform .2s}
+.signal-action:hover svg,.event-actions button:hover svg {transform:translateX(4px)}
+.hero-actions a+a:hover svg {transform:translate(2px,-2px)}
+
+/* Scrollable incident chronology with a pinned source reader on wide displays. */
+.reconstruction {overflow:clip;background:radial-gradient(ellipse at 84% 40%,#24362775,transparent 60%),var(--panel)}
+.reconstruction article {background:transparent;gap:20px;animation:none;min-width:0}
+.events button {position:relative;gap:14px;min-height:62px}
+.events button small {display:block;margin-top:3px;font-size:12px;color:var(--quiet)}
+.events button[data-past=true] code {color:var(--signal)}
+.events button[aria-pressed=true] {background:linear-gradient(90deg,#2b4025,#1c271a)}
+.events button[aria-pressed=true] svg {color:var(--signal)}
+.events button:before {content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
+.events button[data-past=true]:before,.events button[aria-pressed=true]:before {background:var(--signal)}
+.events button[aria-pressed=true]:before {box-shadow:0 0 0 5px #c7f78c1a}
+.event-strip,.event-actions {display:flex;align-items:center;justify-content:space-between}
+.event-strip {padding:15px 0;background:radial-gradient(#76997935 1px,transparent 1px) center/13px 13px}
+.event-strip span {display:flex;align-items:center;color:var(--quiet);flex:1}
+.event-strip span:last-child {flex:none}
+.event-strip span:not(:last-child):after {content:"";flex:1;height:1px;background:var(--line)}
+.event-strip span[data-lit=true]:not([data-focus=true]):after {background:var(--signal)}
+.event-strip svg {width:38px;height:38px;padding:9px;border:1px solid var(--line);background:var(--canvas);border-radius:50%;transition:all .26s}
+.event-strip [data-lit=true] svg {color:var(--signal);border-color:#6d8956}
+.event-strip [data-focus=true] svg {color:var(--canvas);background:var(--signal);box-shadow:0 0 0 5px #c7f78c22}
+.event-detail {display:grid;gap:12px;min-height:204px;align-content:start}
+.event-detail h3 {font-size:clamp(22px,2vw,32px)}
+.event-detail .artifact {border:1px solid var(--line);font-size:13px;padding:16px}
+.event-detail .artifact code {color:var(--link)}
+.event-actions button:hover {text-decoration:underline}
+.reconstruction article .follow-scroll {display:none}
+@media(min-width:901px) and (min-height:640px) and (prefers-reduced-motion:no-preference){
+  .reconstruction article {position:sticky;align-self:start;top:max(80px,calc(50vh - 240px));min-height:480px}
+  .reconstruction article .follow-scroll {display:inline-flex}
+  .events {padding-block:0}
+  .events button {height:clamp(78px,9.6vh,109px)}
+  .events button:not(:last-child):after {content:"";width:1px;position:absolute;left:16.5px;top:calc(50% + 9px);height:calc(100% - 18px);background:var(--line);z-index:1}
+  .events button[data-past=true]:after {background:var(--signal)}
+}
+@media(max-width:900px){
+  .reconstruction {grid-template-columns:36% minmax(0,1fr)}
+  .events button {gap:8px}
+  .events button small,.events button:before {display:none}
+  .event-strip svg {width:30px;height:30px;padding:6px}
+}
+@media(max-width:650px){
+  .events button {min-height:46px}
+  .reconstruction article {gap:10px;padding:18px}
+  .event-strip {padding:8px 0}
+  .event-detail .artifact {font-size:12px;padding:12px}
+}
+
+/* Capability instruments */
+.cap-grid {counter-reset:module}
+.cap-grid article {
+  counter-increment:module;position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at top right,#27372980,transparent 74%),var(--panel);
+}
+.cap-grid article:before {
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.38;
+  background:radial-gradient(#8caf873d 1px,transparent 1px) center/13px 13px;
+  mask-image:linear-gradient(235deg,#000,transparent 58%);
+}
+.cap-grid h3 {display:flex;gap:9px;align-items:center;line-height:1.3}
+.cap-grid h3:after {content:counter(module,decimal-leading-zero);margin-left:auto;font:12px var(--font-mono);color:var(--quiet)}
+.cap-grid h3 svg {width:19px;flex:none;color:var(--signal)}
+.cap-grid article:nth-child(2) h3 svg {color:var(--error)}
+.cap-grid article:nth-child(4) p {justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+.cap-grid article:nth-child(5) p {font-size:13px}
+.cap-grid .mini-report {box-shadow:4px 4px #344036,8px 8px #232d25;margin:0 9px 10px 0}
+.mini-map>code {color:var(--signal);border-color:#72905c;background:#23311e}
+.engine>div:nth-child(2) {padding:6px 5%;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.engine article+article {border-top:1px solid var(--line)}
+.engine article>code:first-child {padding:4px 7px;border-radius:5px;background:#24332b}
+.engine article:last-child>code:first-child {background:#352d20}
+.engine .term-bar {height:6px;border-radius:3px;overflow:hidden}
+.engine output {font-weight:600}
+.sample-source {position:relative;overflow:hidden}
+.sample-source pre {border:1px solid var(--line);padding:16px}
+@media(max-width:650px){
+  .engine article {grid-template-columns:auto 1fr}
+  .engine article>code:last-child {grid-column:2}
+}
+@keyframes rise-in {
+  from {opacity:0;transform:translateY(32px) scale(.985)}
+  to {opacity:1;transform:none}
+}
+@keyframes read-line {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes dash-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes signal-run {to{stroke-dashoffset:-100}}
+@keyframes wave-breathe {from{transform:translateY(2%) scaleY(.94)}to{transform:translateY(-4%) scaleY(1.06)}}
+@keyframes scan-field {from{transform:translateX(-100%)}to{transform:translateX(420%)}}
+@keyframes node-ring {from{box-shadow:0 0 0 0 #c7f78c80}to{box-shadow:0 0 0 11px transparent}}
+@keyframes extend-bar {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes reveal-source {from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .product-site [data-waiting]:not(:focus-within) {opacity:0}
+  .product-site [data-arrived] {animation:rise-in .58s var(--ease) backwards}
+  .product-site .hero-text[data-arrived] {animation:none}
+  .hero-text[data-arrived]>* {animation:rise-in .56s var(--ease) backwards}
+  .hero-text h1 {animation-delay:65ms!important}
+  .hero-text h1+p {animation-delay:125ms!important}
+  .hero-text .hero-actions {animation-delay:185ms!important}
+  .hero-text .hero-tools {animation-delay:245ms!important}
+  .hero-text[data-arrived] .trace-underline path {stroke-dasharray:1;animation:dash-draw .68s .32s ease-out backwards}
+  .hero-scene:has([data-running=true]) .contours {animation:wave-breathe 5s ease-in-out infinite alternate}
+  .hero-scene:has([data-running=true]) .wave-pulses path {animation:signal-run 6s linear infinite}
+  .wave-pulses path:nth-child(2) {animation-delay:-4s!important}
+  .wave-pulses path:last-child {animation-delay:-2s!important}
+  .product-site .trace-instrument[data-arrived] {animation-delay:.12s}
+  .trace-instrument[data-arrived] .trace-field button {animation:rise-in .42s var(--ease) backwards;animation-delay:calc(.16s + var(--order,0) * 70ms)}
+  .trace-field button:nth-of-type(2),.events button:nth-child(2),.engine article:nth-child(2),.sample-body>div:nth-child(2){--order:1}
+  .trace-field button:nth-of-type(3),.events button:nth-child(3),.engine article:nth-child(3),.sample-body>div:nth-child(3){--order:2}
+  .trace-field button:nth-of-type(4),.events button:nth-child(4),.engine article:nth-child(4){--order:3}
+  .trace-field button:nth-of-type(5),.events button:nth-child(5){--order:4}
+  .trace-field button:nth-of-type(6),.events button:nth-child(6){--order:5}
+  .events button:nth-child(7){--order:6}
+  [data-running=true] .trace-scan:before {content:"";display:block;width:25%;height:100%;background:linear-gradient(90deg,transparent,#c7f78c0c);border-right:1px solid #c7f78c33;animation:scan-field 5.4s linear infinite}
+  [data-running=true] .trace-field button[aria-pressed=true]:after {animation:node-ring 1.6s ease-out infinite}
+  [data-running=true] .trace-controls [data-current=true]:before {transform-origin:left;animation:extend-bar 3.6s linear backwards}
+  .trace-field button:hover {transform:translateY(-3px)}
+  .trace-caption .artifact span,.event-detail .artifact span,.cap-grid [data-arrived] .artifact span {animation:read-line .47s .13s var(--ease) backwards}
+  .artifact span:nth-child(2) {animation-delay:.32s!important}
+  .reconstruction[data-arrived] .events button {animation:reveal-source .4s calc(var(--order,0) * 65ms) var(--ease) backwards}
+  .event-detail,.engine output,.sample-source pre {animation:reveal-source .28s var(--ease)}
+  .product-site .cap-grid [data-arrived]:nth-child(3n+2) {animation-delay:90ms}
+  .product-site .cap-grid [data-arrived]:nth-child(3n+3) {animation-delay:180ms}
+  .cap-grid article:after {content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--signal);transform:scaleX(0);transform-origin:left;transition:transform .32s}
+  .cap-grid article:hover:after {transform:scaleX(1)}
+  .cap-grid article:hover:before {opacity:1}
+  .cap-grid [data-arrived] .mini-map path {stroke-dasharray:1;animation:dash-draw .66s .32s ease backwards}
+  .cap-grid [data-arrived] p,.cap-grid [data-arrived] .mini-report {animation:reveal-source .4s .22s var(--ease) backwards}
+  .cap-grid [data-arrived] p:nth-child(3) {animation-delay:.32s}
+  .cap-grid [data-arrived] p:nth-child(4) {animation-delay:.42s}
+  .engine [data-arrived] .term-bar i,.conversion[data-arrived] i {transform-origin:left;animation:extend-bar .66s calc(.12s + var(--order,0) * .1s) var(--ease) backwards}
+  .sample-dossier[data-arrived] .sample-body>div {animation:rise-in .42s calc(var(--order,0) * 110ms) var(--ease) backwards}
+  .sample-source:after {content:"";position:absolute;inset:0 auto 0 0;width:25%;pointer-events:none;background:linear-gradient(90deg,transparent,#87c8bd14);animation:scan-field .66s ease-out forwards}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-site *,.product-site *::before,.product-site *::after {animation:none!important;transition:none!important}
+  .trace-field .packet,.wave-pulses {display:none}
+}

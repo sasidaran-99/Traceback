@@ -18,7 +18,9 @@ import com.traceback.core.investigation.InvestigationResult;
 import com.traceback.core.investigation.InvestigationService;
 import com.traceback.core.log.ErrorSignature;
 import com.traceback.core.log.LogEvidence;
+import com.traceback.core.persistence.InvestigationPersistenceCoordinator;
 import com.traceback.core.persistence.InvestigationPersistenceMapper;
+import com.traceback.core.repository.InvestigationRepository;
 import com.traceback.core.repository.InvestigationEvidenceRepository;
 import com.traceback.core.stacktrace.ParsedException;
 import com.traceback.core.stacktrace.StackTraceFrame;
@@ -69,6 +71,30 @@ class Phase246InvestigationIntegrityTest {
     @Nested
     @DisplayName("1. Stack Trace & Log Signature Evidence Persistence")
     class EvidencePersistenceProvenanceTests {
+
+        @Test
+        void coordinatedCollectionWritesEvidenceOnlyAfterParentFlush() {
+            InvestigationRepository parents = mock(InvestigationRepository.class);
+            InvestigationEvidenceRepository children = mock(InvestigationEvidenceRepository.class);
+            ConcreteEvidenceRegistry shared = new ConcreteEvidenceRegistry(children, objectMapper);
+            InvestigationService service = new InvestigationService(null, null, new StackTraceParser(),
+                    new LogAnalyzer(), new TimelineBuilder(), new CorrelationEngine(), shared);
+            service.setPersistenceCoordinator(new InvestigationPersistenceCoordinator(
+                    parents, children, null, null, null, null, null, new InvestigationPersistenceMapper()));
+
+            InvestigationResult run = service.startInvestigation(null,
+                    "java.lang.IllegalStateException: failed\n    at example.Worker.run(Worker.java:42)",
+                    null, null, "worker", "test", 60, 50, InvestigationMode.RUNTIME_FAILURE, true);
+
+            assertThat(run.persistedDurable()).isTrue();
+            assertThat(shared.findItemById("EVD-STACK-ROOT", run.investigationId())).isPresent();
+            var writes = inOrder(parents, children);
+            writes.verify(parents).save(any());
+            writes.verify(parents).flush();
+            writes.verify(children).save(argThat(row -> "EVD-STACK-ROOT".equals(row.getEvidenceId())
+                    && run.investigationId().equals(row.getInvestigationId())));
+            verify(children, times(run.evidenceItems().size())).save(any());
+        }
 
         @Test
         @DisplayName("Root stack trace evidence (EVD-STACK-ROOT) must carry matching originatingInvestigationId and persist")

@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
+import { ActivityBreakdown, type Slice } from './ActivityBreakdown';
 import { Link } from 'react-router-dom';
 import { Activity, Bug, GitPullRequest, ShieldCheck } from 'lucide-react';
 import type { InvestigationAgentReport, InvestigationResponse } from '../../api/types';
 import { buildAuthoritativeInvestigations, calculateVerdictMetrics, type AuthoritativeInvestigationItem, type VerdictMetrics } from '../../utils/verdictAggregation';
 
 interface StatsOverviewProps {
+  selection?: Slice|null;
+  select?: (slice:Slice|null)=>void;
   investigations?: InvestigationResponse[];
   agentReports?: InvestigationAgentReport[];
   authoritativeItems?: AuthoritativeInvestigationItem[];
@@ -28,7 +31,7 @@ const verdictTypes: Record<string, [string,string]> = {
 };
 
 export function StatsOverview({authoritativeItems, investigations, agentReports, metrics, hideFlaggedSection,
-  activeVerdictFilter, onSelectVerdictFilter}: StatsOverviewProps) {
+  selection=null, select, activeVerdictFilter, onSelectVerdictFilter}: StatsOverviewProps) {
   const items = useMemo(() => authoritativeItems ?? buildAuthoritativeInvestigations(investigations, agentReports),
     [authoritativeItems, investigations, agentReports]);
   const totals = metrics ?? calculateVerdictMetrics(items);
@@ -56,6 +59,7 @@ export function StatsOverview({authoritativeItems, investigations, agentReports,
     <div className="ops-tiles">{tiles.map(({title,value,note,icon:Icon})=><div className="ops-tile" key={title}>
       <div><Icon size={16}/><span>{title}</span></div><strong>{value}</strong><small>{note}</small>
     </div>)}</div>
+    <div className="intelligence">
     <section className="ops-verdicts" aria-label="Verdict distribution">
       <div className="verdict-wheel" aria-hidden="true" style={{background: segments.length ? `conic-gradient(${segments.join(',')})` : 'var(--line)'}}/>
       <div><h3>Verdict distribution</h3><small>{items.length} evaluated</small></div>
@@ -66,6 +70,8 @@ export function StatsOverview({authoritativeItems, investigations, agentReports,
           <i style={{background:color}}/>{label} <b>{count}</b></button>;
       })}</div>
     </section>
+    {select && <ActivityBreakdown items={items} selection={selection} select={select}/>}
+    </div>
     {flagged.length>0 && <details className="ops-attention"><summary>Flagged for Review ({flagged.length})</summary>
       {flagged.map(item=><Link to={`/investigations/${item.investigationId}`} key={item.investigationId}>{item.serviceName} · Inspect</Link>)}</details>}
   </section>;

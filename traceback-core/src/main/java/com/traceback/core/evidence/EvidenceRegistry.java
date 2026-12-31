@@ -16,6 +16,11 @@ public interface EvidenceRegistry {
      */
     EvidenceItem registerItem(EvidenceItem item);
 
+    /** Publish an item whose storage is managed by the investigation transaction. */
+    default EvidenceItem cacheItem(EvidenceItem item, UUID investigationId) {
+        return registerItem(item, investigationId);
+    }
+
     /**
      * Registers a collected evidence item scoped to a specific investigation.
      */
